@@ -28,6 +28,29 @@ plus a Malmquist-bias correction. See [advisor_notes.md](advisor_notes.md) for w
 was read, and the questions still open. The next section sets out the plan. Every stage below
 marks what it adds with **[2026-10-14]**.
 
+**Review update (2026-11-10).** The roadmap was read through the eyes of a professor, and the plan
+was corrected where it had not kept up with its own decisions, above all the 2026-10-18 decision to
+drop the cz cut. Every addition or change is marked **[2026-11-10]**. No measured number, result,
+lesson, plot or ticked mission was changed. Where the plan changed, the new text says what it
+supersedes.
+
+| Where | What changed |
+| --- | --- |
+| Introduction | Three new pieces: the scope against the README (which statistic is the thesis result); what the no-cz-cut decision changes downstream (weights, mocks, bootstrap); prior work on the same data and what is new here |
+| Stage 1 | The log₁₀ finding is confirmed with the CF4/EDD maintainers before a thesis quotes it |
+| Stage 3 | Recommendation: close Check 2 on the Stage 12 radial-offset injection, without finding the offset's cause |
+| Stage 4 / **4B (new)** | Split. Stage 4 is the density randoms for T and M and gates Stages 5 and 6. Stage 4B is velocity selection and Malmquist bias, runs in parallel and gates Stage 8B: the MDPL2 test first, a correction only if the shift is not small. Randoms from the data's own n(s) suppress line-of-sight modes, so the mocks repeat the same procedure |
+| Stage 5 | The estimator takes weights; the agreed normalization covers per-center against ratio of sums; the bridge test measures the radial-integral-constraint suppression; notebook 13 → 15 |
+| Stage 6 | z_eff stated; Malmquist on/off conditional on Stage 4B; choices frozen on mocks before any data fσ8; notebook 14 → 16 |
+| Stage 7 | b_T depends on depth: depth slices or a volume-limited sample, a pair-weighted effective bias, real- or redshift-space σ8g stated |
+| Stage 8 | "Bootstrap bars below cosmic variance" holds only for the cz < 10,000 variant; the bootstrap becomes display bars and a cross-check |
+| Stage 8B | Gated by Stage 4B; one template amplitude A_k per source is the primary statistic; the two Stage 3 redshift questions become optional; notebook 15 → 17 |
+| Stage 9 | "27 spheres" holds only for cz < 10,000; full-depth mock strategy is a decision; mocks carry the velocity errors and build their randoms from their own n(s) |
+| Stage 10 | One accounting of velocity noise; Hartlap factors stated; fitted vector r > 15; no shell below ~3 h⁻¹ Mpc in any covariance; jackknife over sky patches |
+| Stage 11 | Fixed covariance at the fiducial model as primary; fσ8(z_eff) quoted; the prior SDSS-PV and CF4 values become comparison targets |
+| Stage 12 | Per-source zero-point variant; one general radial-offset δu(cz) injection replaces the CF4 redshift-offset one; variants judged by the mock scatter of the difference |
+| Stage 13 | Out of scope unless Adi asks for it |
+
 ---
 
 ## The advisor's plan: two density fields, two velocity phases
@@ -36,7 +59,7 @@ marks what it adds with **[2026-10-14]**.
 | --- | --- | --- |
 | Density tracer | **T** = Tempel SDSS groups (≈ 7,600 deg², north) · **M** = 2MRS K ≤ 11.75 galaxies, Nusser's own catalog (`data/2MRS_K<11.75.txt`, near all-sky, ZoA excluded) | both, run separately |
 | Velocity tracer | **Phase A** = CF4 groups (38,057) · **Phase B** = CF4 individual galaxies, **one run per source** (SDSS FP, 6dFGS FP, TF, SNIa, SBF, …) | A all the way through Stage 8 first, then B (Stage 8B) |
-| Velocity bias | Malmquist bias corrected with a selection function for each velocity sample (Stage 4) | before any Phase B comparison |
+| Velocity bias | Malmquist bias corrected with a selection function for each velocity sample (Stage 4; **[2026-11-10]** now Stage 4B, with a correction only if the MDPL2 test shows the shift is not small) | before any Phase B comparison |
 
 - **Why 2MASS:** it was Nusser's own density field (2MRS). So **M × CF4 groups** is his
   measurement with CF3 swapped for CF4, a direct comparison. It also covers the southern sky, where
@@ -51,6 +74,26 @@ marks what it adds with **[2026-10-14]**.
   cleanly by method.
   However, `Nfp` combines SDSS FP and 6dFGS FP. At cz < 10,000, 1,845 FP groups are at δ < 0 and
   1,351 at δ ≥ 0. Separating the two cleanly needs Phase B's individual table.
+
+**[2026-11-10] Scope against the README. Decision for you and Adi.** The README names the
+group-centered ξ_Tu,1 as the primary target, plus Ψ∥/Ψ⊥ from CF4–CF4 pairs and a joint fit. This
+roadmap delivers the velocity-centered ζ (Nusser's statistic) and runs ξ_Tu only as a cross-check
+(Stage 5's bridge test). Two questions:
+
+1. **Which statistic is the thesis result?** Recommendation: ζ as primary, with ξ_Tu,1 as the
+   sign-gated cross-check. Reason: Nusser's numbers, his mock procedure and his fσ8 fit all exist
+   for ζ, and ζ's window correction needs only the density randoms of Stage 4. If that is agreed,
+   the README's "primary target" line is to be changed (not done here).
+2. **Is Ψ∥/Ψ⊥ in scope?** If yes, it needs a stage; none of the stages below plans it. If not, the
+   README should drop it. Recommendation: out of scope unless Adi wants it, since CF4
+   velocity–velocity statistics already exist (Courtois et al. 2023; Wang et al. 2026, see the prior
+   work section below).
+
+What ξ_Tu needs on the sky that ζ does not: it is normalized by the *realized* pair count, so it
+needs no density randoms for its normalization. But its window dipole now comes from how the
+*velocity* tracers are distributed around each group, so it needs velocity-tracer randoms (built
+from the S_k of Stage 4B) or an equivalent subtraction. If ξ_Tu,1 becomes primary, Stage 4B gates
+Stage 6 as well.
 
 ---
 
@@ -74,6 +117,81 @@ variance, fσ8 fitted only on the 7 points at r > 15.
 for yours. **[2026-10-18]** The primary sample no longer uses this cut (Stage 2): with no cz cut there
 are 26,302 CF4 groups in the footprint, and the same-size comparison holds only for the cz < 10,000
 variant.
+
+### [2026-11-10] What the no-cz-cut decision changes downstream
+
+The 2026-10-18 decision (Stage 2: no cz cut, 26,302 T velocity centers) was not carried into the
+later stages, which still assumed Nusser's shallow sample. It changes three things. Stages 5, 8, 9
+and 10 point back here.
+
+- **Weights.** The primary T velocity sample runs to cz ≈ 31,000 with median σ_u 4,430 km/s.
+  Nusser's w = 1 was chosen for cz < 10,000.
+  - *Rough estimate* (it uses the median σ_u as an rms and ignores the density shot noise): with
+    w = 1 the velocity-noise part of the error goes as sqrt(Σσ_u²)/N. Take σ_u ≈ 1,466 km/s for the
+    4,480 centers at cz < 10,000 and 4,430 km/s for the other ~21,800. Adding the deep centers
+    changes the error from ≈ 22 to ≈ 25 in the same units: 6× more centers and slightly worse
+    noise. Inverse-variance weights give ≈ 18, about 20% better than the shallow sample alone.
+  - The real gain of depth is volume, about 27× more, which is what reduces cosmic variance.
+  - **Decision for you and Adi: the weighting scheme.** Recommendation:
+    w_α = 1/(σ_u,α² + σ*²), with σ* the small-scale dispersion (`ShellConfig.sigma_star` ≈ 250 km/s).
+    σ* also defuses the 228 `eDM = 0` groups (Stage 1, item 5), which would otherwise get infinite
+    weight. Possibly add a factor for the density shot noise where n̄_T(s) is low. Keep w = 1 only
+    for the cz < 10,000 Nusser-like variant. Choose on mocks before looking at data. Reason: under
+    w = 1 the noisiest 80% of the centers set the error.
+  - So Stage 5's estimator must take weights, and its agreed normalization must say whether it is
+    per center (the expected count around each center, which gives very large weights where n̄ is
+    small) or a ratio of sums. That choice is tied to the weights.
+- **Mocks (Stage 9).** "R ≈ 165 h⁻¹ Mpc → 27 spheres" holds only for the cz < 10,000 variant. At
+  full depth the reach is about 305 + 64 ≈ 370 h⁻¹ Mpc, so only a handful of independent
+  SDSS-shaped cones fit in the 1000 h⁻¹ Mpc box. Stage 9 sets out the options.
+- **Bootstrap expectation (Stage 8).** Nusser's "bootstrap bars smaller than cosmic variance" is a
+  statement about a shallow sample. At full depth measurement noise may dominate, and that is not
+  by itself a bug.
+
+---
+
+## Prior work on the same data, and what is new here
+
+**[2026-11-10]** Gathered on 2026-11-10 from abstracts and citing papers only. **Every number
+below must be checked against the paper's PDF before it is quoted.** Apart from Nusser (2017), the
+PDFs are not in `literature/` yet; adding them (with `.txt` twins) is a to-do.
+
+| Paper | Data | Method | Result | What it means for us |
+| --- | --- | --- | --- | --- |
+| Nusser 2017, MNRAS 470, 445 (`literature/1703.05324v2`) | CF3 at cz < 10,000 × 2MRS | Velocity-centered shell dipole | fσ8 = 0.40 ± 0.08 (ζ^V) | The method parent |
+| Howlett et al. 2022, MNRAS 515, 953 (arXiv 2201.03112) | SDSS PV catalogue: 34,059 early-type galaxies, FP distances, 7,016 deg², z < 0.1, mean distance error 23% | Catalogue; zero point tied to CF3 (0.004 dex, excluding cosmic variance and CF3's own error), cross-checked against the 2M++ reconstruction; 2,048 mocks reproducing the selection | Preliminary bulk flow only; no growth rate | CF4's SDSS FP source (Stage 4), so most of the T velocity sample by number |
+| Lai, Howlett & Davis 2023 (arXiv 2209.04166) | SDSS PV density and velocity fields | Maximum-likelihood fields method | fσ8 = 0.405 +0.076/−0.071 (stat) ± 0.009 (sys), z_eff = 0.073; their Planck 2018 expectation there is 0.448 | A growth rate from the same velocities |
+| Qin, Howlett & Parkinson 2025 (arXiv 2411.09571) | Same sample | Auto and cross power spectra of the density and momentum fields | fσ8 = 0.413 +0.050/−0.058, z_eff = 0.073 | The same velocities in Fourier space |
+| Lyall, Blake & Turner 2024 (arXiv 2407.18684) | 6dFGS and SDSS PV | Two-point correlation functions of galaxies and velocities ("the first cosmological analysis of the SDSS galaxy and velocity correlation functions") | SDSS: fσ8 = 0.329 +0.081/−0.083, z_eff = 0.073 (as quoted in a DESI comparison table; secondary source, to confirm) | **The closest prior work in kind:** a configuration-space density–velocity correlation on the same velocities |
+| Turner, Blake & Ruggeri 2023 (arXiv 2207.03707) | 6dFGS | The same correlation-function framework, separations 27–123 h⁻¹ Mpc | fσ8 = 0.358 ± 0.075 | The framework; the README cites Turner+ 2021 for it |
+| Adams & Blake 2020 | 6dFGS | Density–velocity | fσ8 = 0.384 ± 0.052 | A southern, shallower comparison |
+| Said et al. 2020 (arXiv 2007.04993) | 6dFGS + SDSS FP (15,894 galaxies) | Velocities against 2M++-predicted velocities | fσ8 = 0.338 ± 0.027, z_eff = 0.035 | Reconstruction-based, smaller error, different method |
+| Boubel et al. 2024 (arXiv 2301.12648) | CF4 Tully–Fisher | Velocities against 2M++ predictions | fσ8 = 0.35 ± 0.02, z = 0.017 | CF4 TF alone, nearby |
+| Courtois et al. 2023 (arXiv 2211.16390) | CF4 | ψ1 velocity statistic | fσ8 = 0.32 ± 0.07 (groups), 0.36 ± 0.06 (individuals) | CF4 velocity–velocity; groups against individuals |
+| Wang, Feldman, Watkins & Yang 2026 (arXiv 2604.08314) | CF4 groups | Velocity correlation function | fσ8 = 0.384 +0.116/−0.194 | They note that CF4's north/south anisotropy inflates the errors |
+| arXiv 2605.00450 (2026, "CosmicFlows-4++") | 65,331 distances to z = 0.1 | — | fσ8 = 0.344 ± 0.105 | An extended CF4 |
+| DESI DR1 Peculiar Velocity Survey (arXiv 2512.03229–03231) | Independent data at z ≈ 0.07 | Correlation functions (Turner et al.); three-method consensus | fσ8 = 0.391 +0.080/−0.081 (correlation functions); consensus fσ8(z = 0.07) = 0.450 ± 0.055 | An independent check at the same depth |
+
+**What this means.** The SDSS FP velocities have already given fσ8 three times, at ±0.05–0.08,
+all consistent with ΛCDM and with each other. Those analyses use near-optimal weighting and scales
+down to the limits of their models. A unit-weight shell dipole fitted only at r > 15 h⁻¹ Mpc will
+not beat them. So the honest framing of this project's result is a **consistency measurement with
+a different estimator and a different density tracer**, not a tighter constraint. These values
+(0.33–0.41 on the same velocities, 0.45 from DESI) are the comparison targets for Stage 11, in
+addition to Nusser's.
+
+**What is new here** (claims to confirm with Adi). *To check:* which galaxy sample each prior paper
+used as its density field; this could not be verified from the abstracts.
+
+1. Nusser's shell-dipole estimator has not been applied to these velocities. It is first order in
+   u, lives in configuration space, and its dipole is protected by symmetry from any systematic
+   that is isotropic around the velocity object (for example, FP residuals that depend on
+   environment land in the monopole).
+2. The density field is the Tempel friends-of-friends groups, one count per group with the fingers
+   of god collapsed, rather than galaxies.
+3. CF4's recalibrated zero point and its mix of methods inside groups, with the per-source split
+   (Stage 8B) as a check.
+4. The same estimator on 2MRS × CF4 groups, a direct CF3 → CF4 update of Nusser.
 
 ---
 
@@ -164,6 +282,8 @@ descriptions row into a column dictionary and read it. It is the documentation.
    Watkins & Feldman use ln, so it (and `Vpec` beyond Vls = 3,000) is ln 10 = 2.3× smaller than v.
    With ln restored, std(v/σ_u) ≈ 0.91–0.98 beyond 5,000 km/s: eDM is a correct, slightly
    conservative error. Which velocity to correlate is a Stage 2 decision (notebook 11, §7).
+   **[2026-11-10]** Confirm the log₁₀ finding with the CF4/EDD maintainers before it is quoted in a
+   thesis. The analysis does not depend on it, because u is rebuilt with ln (Stage 2).
 5. 228 groups have `eDM = 0`, all within D < 110 Mpc. Under inverse-variance weights they would
    get infinite weight. It is harmless under Nusser's w = 1, but note it.
 
@@ -588,6 +708,12 @@ Tempel, CF4 and 2MRS share one system (CMB frame, h⁻¹ Mpc, χ(z) at Ωm = 0.3
     offset grows.
   - The offset is far below what the estimator resolves in *position*. What remains open is its effect
     on *u* (Stage 12), so the mission stays open until it is accepted.
+  - **[2026-11-10] Recommendation: close Check 2 on the Stage 12 radial-offset injection, and do
+    not require its cause to be found.** If an injected δu(cz) of this size moves ζ₁ and ξ_Tu,1 well
+    inside the band, the mission is closed. For scale: 14 km/s is small next to what a per-source
+    zero point can do, since Stage 1's own limits allow 0.01–0.03 mag, and
+    (ln10/5)·0.02 mag·25,000 km/s ≈ 230 km/s of coherent radial velocity. Finding the cause becomes
+    optional (Stage 8B). The mission is not ticked here.
 - **Check 3 passes:** 2MRS agrees with Tempel to rounding (≤ 0.01 h⁻¹ Mpc, no trend).
   - **[2026-11-02] 2MRS × CF4, corrected reading.** s_M − s_V stays within ±0.03 h⁻¹ Mpc apart from
     the deep bins. Its two trends are not the Check 2 offset, which would have the opposite sign
@@ -642,6 +768,9 @@ Tempel, CF4 and 2MRS share one system (CMB frame, h⁻¹ Mpc, χ(z) at Ωm = 0.3
   arm, whose centers are nearby.
 - *Stage 12:* the CF4 redshift-offset injection test.
 - *Notebook 14:* correct the §6 and §7 text on the CF4 offset, then re-execute (rule 11).
+- **[2026-11-10]** The two Stage 8B questions above are now optional, not part of its Done when.
+  The Stage 12 injection is folded into one general radial-offset δu(cz) injection, which also
+  covers per-source zero points.
 
 **Minor, for later stages:** Tempel's `den3` and `den10` are smoothed on 3 and 10 **Mpc**, which is
 ≈ 2.0 and 6.8 h⁻¹ Mpc. It matters only if they are ever used for splits.
@@ -683,9 +812,8 @@ missions: |
   [ ] Seeded, cached Tempel randoms; data/random n(s) and angular ratios flat
   [ ] Completeness tested: data/random angular ratio before and after weighting by the VAGC window
   [ ] 2MRS randoms from the same machinery
-  [ ] CF4 randoms for each velocity sample
-  [ ] A selection function $S_k$ for every velocity sample; correction scheme chosen with the advisor
-  [ ] MDPL2 Malmquist test, with injected scatter matching eDM per source: the corrected $\zeta_1$ recovers the true one
+  [ ] CF4 randoms for each velocity sample (footprint and n(cz); Stage 4B builds its S_k from them)
+  [ ] The random procedure is one library function that a mock can call on its own n(s); method and smoothing scale in config
 -->
 
 **What this stage is for.** Describe **where Tempel could have seen a group**, as opposed to where
@@ -694,6 +822,13 @@ rarer with distance, which gives the radial part. Both are encoded in a random c
 with the same sky coverage and the same n(cz), but no clustering. Later, "density" means data
 relative to randoms. Without randoms, the survey edges and the fall-off in distance would look
 like a physical signal.
+
+**[2026-11-10] Stage split.** This stage is now the **density randoms for T and M** only, and it
+gates Stages 5 and 6. The velocity selection functions S_k and the Malmquist work moved to
+**Stage 4B**, which runs in parallel and gates Stage 8B. Reason: the first data measurement should
+not wait for the least-defined piece of the plan, or for the CF4 individuals table, which is not
+downloaded. The two missions that moved (S_k for every velocity sample; the MDPL2 Malmquist test)
+are Stage 4B's now.
 
 Recommended approach: use randoms rather than Nusser's 1/φ weights, because the angular mask
 matters here and 2MRS was nearly full-sky.
@@ -740,6 +875,15 @@ matters here and 2MRS was nearly full-sky.
     smooth gives 1,774 *(measured 11-04)*. Fit below the edge and keep the measured edge explicitly.
   - *Recommendation:* shuffle as primary, smoothed with a hard edge as the check, and quote the
     difference in ζ₁ as a systematic. The choice is made when the stage starts.
+  - **[2026-11-10, adapted when merged with the 11-04 notes] The radial integral constraint.**
+    Randoms whose n(s) comes from the data absorb real radial structure, so they suppress exactly
+    the line-of-sight modes the dipole measures: shuffle absorbs all of it, a smoothed fit what is
+    broader than its smoothing scale. In a ~7,200 deg² cap, with structures like the Sloan Great
+    Wall, this is not negligible a priori. Fix: every mock (Stage 9) builds its randoms by the same
+    procedure from its own n(s), so the suppression is in the templates. Stage 5's bridge test
+    measures its size (randoms from the mock's own n(s) against randoms from the known true
+    selection). The method and the smoothing scale go in config (rule 4), and the non-primary one
+    becomes a Stage 12 variant.
 - **Completeness [2026-11-04]:** all 653,897 polygons of `lss_combmask` have weight exactly 1
   *(measured 11-04)*, so it is not a completeness map. Completeness is in the sample window files,
   `window.dr72<sample>0.ply`, with weights such as 0.928. Tempel is DR12 and that weight is DR7, so
@@ -774,7 +918,164 @@ matters here and 2MRS was nearly full-sky.
   bins specifically. The 22 2MRS galaxies with cz_cmb ≤ 0 have no position, so leave them out of
   the 2MRS sample and its n(s) alike.
 
+**[2026-11-10]** The subsection "[2026-10-14] Velocity-tracer selection and Malmquist bias" that
+stood here moved, unchanged, to Stage 4B.
+
+### [2026-11-03] External references for this stage, and how to use each
+
+**[2026-11-10]** The items that serve the velocity selection and the Malmquist work (Howlett's
+randoms as S_k, Howlett's mocks, and the CF4, Kourkchi, Boubel and Duangchan papers) moved to
+Stage 4B. What stays here serves the density randoms.
+
+Nothing online replaces our own Tempel randoms. Nobody publishes randoms for Tempel's groups,
+and ours must stop at the EDD z = 0.1 clip in any case. What follows are **checks and ready-made
+pieces**. Each data set sits in its own directory under `data/external/` (gitignored). Every paper
+has a `.txt` twin with `=== page N ===` markers in `literature/`.
+
+#### Data
+
+- **NYU-VAGC dr72 angular randoms.** `data/external/nyu_vagc_dr72_random/lss_random-0.dr72.dat`,
+  1,962,944 points from Zenodo record 10257229. This is Blanton's original NYU file; the NYU
+  server itself did not respond. The columns are RA, Dec (deg), mangle polygon index, and a fourth
+  column we have not identified. It is *not* polygon area, because it varies within a polygon, so
+  leave it alone until it is identified. It covers the DR7 Legacy footprint, the "main contiguous
+  area" Tempel used. **[2026-11-04]** The NYU page says these randoms have equal surface density
+  (outside the bright-star mask), and that the polygon index refers to `lss_geometry`, not
+  `lss_combmask` (636,921 and 653,897 polygons).
+  *Use [changed 2026-11-04]:* an independent check of the rasterized mask and of its area. The cap
+  holds 1.76 M of them, about 10× the tracers, which is too few for our randoms, so we still draw
+  our own.
+- **NYU-VAGC mangle mask [2026-11-04].** `data/external/nyu_vagc_dr72_mask/ascii/lss_combmask.dr72.ply`,
+  the survey geometry, 367,947,292 bytes and 653,897 polygons, 7,818.3 deg². Complete and checked on
+  2026-11-04, after an earlier download stopped at about a third of the file. All its weights are 1.
+  Whether it already excludes the bright-star mask is still to be checked against `lss_bsmask`.
+  To fetch it again: the server omits its intermediate certificate, so `curl` fails with exit 60. Fetch that
+  certificate from the URL in the server's certificate, verify it against the system roots, and
+  pass the bundle with `--cacert`. Do not use `-k`. Base URL:
+  `https://sdss.physics.nyu.edu/lss/dr72/ascii/`.
+  *Use:* the angular selection of the Tempel randoms.
+- **NYU-VAGC window, for completeness [2026-11-04, not downloaded].** `window.dr72<sample>0.ply`,
+  about 90 MB, in `https://sdss.physics.nyu.edu/lss/dr72/<sample>/0/lss/`. Its polygon weights are
+  the completeness. `bright` and `safe` stop at r = 17.6, while `full` and `all` allow 20, with the
+  limits by position in each `mregion` file. Choose the sample that fits Tempel's r < 17.77 when the
+  completeness test is run.
+- **Howlett+ 2022 SDSS peculiar-velocity catalog**, Zenodo record 6824749 v1.1.0, in
+  `data/external/howlett2022_sdss_pv/`. It is the source of CF4's SDSS FP subsample: CF4 Table 1
+  (p25 of 2209.11238) lists "sdss 34045, Howlett et al. (2022)".
+  - `SDSS_PV_public.dat`: 34,059 early-type galaxies, z_cmb < 0.1. Columns are described in
+    `data_description.pdf`. It already carries **Tempel 2017 group IDs** (`IDgroupT17`,
+    `NgroupT17`, `zcmb_group`; 0 means ungrouped). 15,178 of its 15,439 groups are in our
+    `SDSS_Tempel.csv`, and `Ng` agrees for every one of them. It also has `in_mask`, with the VAGC
+    mask (33,121 inside, 938 outside), `nbar` (h³ Mpc⁻³), and skew-normal log-distance PDFs:
+    `logdist_corr`, `_err`, `_alpha`. The `_corr` set is the preferred one, but its zero point
+    should be set at group level.
+  - `SDSS_randoms_public.dat`: 4,000,000 randoms (RA, Dec, z_cmb, nbar). They were built with the
+    method we plan for Tempel: mangle angular randoms in the VAGC mask, with redshifts drawn from a
+    smoothed spline fit to the data's n(z) (§2.6, p6 of 2201.03112).
+  - *Use 1, ready-made $S_k$:* **[2026-11-10]** moved to Stage 4B.
+  - *Use 2, method template:* compare its data/random n(z) with ours for Tempel. The two samples
+    share sky and depth, so the edge behaviour near z = 0.1 should look alike. A softer edge in
+    our randoms than in theirs is a warning sign (see the 2026-11-02 note above).
+  - *Use 3, cross-checks for Stage 8B:* compare its `logdist_corr` with CF4's SDSS distance
+    moduli, galaxy by galaxy, to see CF4's zero-point recalibration. Its `IDgroupT17` lets us
+    check, independently, how CF4 assigned these galaxies to groups.
+  - **Mocks:** `mocks.tar.gz`, the 2,048 mocks (downloaded and checked 2026-11-04). **[2026-11-10]**
+    moved to Stage 4B, with the checksum and the curl line.
+
+#### Papers (`literature/<arXiv id>.pdf` + `.txt`)
+
+| Paper | Where | Use in this stage |
+| --- | --- | --- |
+| Branchini+ 2012, `1202.5206` | p4, eqs. 9–10, Fig. 1 | The 2MRS selection Nusser used: dN/ds = A S(s) s², with S from the F/T estimator (eq. 10). The curve is not tabulated. Compare its shape with our 2MRS n(s), or apply eq. 10 to our 2MRS file. Their sample is semi-volume-limited, so expect differences in shape, not identical curves. |
+| Lavaux & Hudson 2011 (2M++), `1105.6107` | p2, §2.4, p9 | Precedent for our footprint recipe: they sample the VAGC `lss_combmask.dr72.ply` onto HEALPix at nside 512, and build the 2MRS mask and completeness maps. Their mask files themselves are on VizieR, which was unreachable. **[2026-11-04]** Optional cross-check on the 2MRS n(s): their K-band LF, α = −0.94, M* − 5 log h = −23.28 (paper value, to verify). It was fitted at K < 11.5, \|b\| > 10, not our K ≤ 11.75. |
+| Howlett+ 2022, `2201.03112` | p3 (cuts table), p6 §2.6 (randoms) | How the SDSS FP selection and its randoms were made (see above). |
+
+**[2026-11-10]** The rows for Tully+ 2023 (CF4), Kourkchi+ 2020, Kourkchi+ 2022, Boubel+ 2025 and
+Duangchan+ 2026 moved to Stage 4B.
+
+#### Not obtained, still worth having
+
+- **Tempel 2017 galaxy table from VizieR** (J/A+A/602/A100). Its `dist_edge` column (comoving
+  distance to the survey-mask border) and its `lam`, `eta` columns are missing from our
+  `SDSS_Tempel.csv`. `dist_edge` is the best independent test of our footprint *edges*: galaxies
+  our HEALPix map puts near the boundary should have small `dist_edge`. CDS
+  (`cdsarc.cds.unistra.fr`) timed out from this machine on 2026-11-03, even outside the sandbox,
+  and the Harvard mirror returned 502. Try again with
+  `curl -O https://cdsarc.cds.unistra.fr/ftp/J/A+A/602/A100/ReadMe` and take the galaxy table
+  it lists. **[2026-11-04]** Tempel 2017 (p12) also names `cosmodb.to.ee`, but that host did not
+  resolve from this machine on 2026-11-04. This full table would also supply the magnitudes that
+  luminosity weighting needs.
+- **Papers, to download [2026-11-04]:** Hoffman+ 2024 (`2311.01340`, the BGc treatment of lognormal
+  bias), Strauss & Willick 1995 (bias taxonomy), Tempel+ 2014 (`1402.1350`, the 7,221 deg²), and
+  Martínez+ 2009 (the mask behind it). Read the first two, along with Tully+ 2023 and Kourkchi+ 2020,
+  before designing the correction.
+
+#### Generate ourselves [2026-11-04]
+
+- The Tempel randoms: no public catalog exists for Tempel's groups and singletons clipped at the
+  EDD z = 0.1.
+- The radial n(s) of that sample.
+- The S_k and the randoms of the combined CF4 groups, which nobody publishes. Take each source's
+  magnitude limits and scatter from its paper, and never invent them.
+
+**Done when:** both ratio plots are flat, and the random catalog is cached (rule 7) and reproducible
+from a seed. **[2026-10-14]** M has its randoms as well, every velocity sample has an S_k, and the
+MDPL2 Malmquist test recovers the true ζ₁. **[2026-11-04]** The double-correction audit is written
+down, the velocity samples have their randoms, and the angular ratio map is shown before and after
+completeness weighting. **[2026-11-10]** Superseded in part: the audit, the S_k and the Malmquist
+test are Stage 4B's now. This stage is done when the T and M ratio plots are flat (the last bins
+before the z = 0.1 edge included), the angular ratio map is shown before and after completeness
+weighting, the T, M and CF4 random catalogs are cached and reproducible from a seed, and the random
+procedure is a library function that a mock can call on its own n(s).
+
+**Prompt to start it:**
+
+```text
+Start Stage 4 of docs/real_data_roadmap.md (density randoms for T, M and the CF4 velocity samples).
+Read CLAUDE.md, docs/advisor_notes.md, docs/architecture.md (the selection/ entry) and that stage
+first, including the [2026-11-02] note on the sharp z = 0.1 edge and the [2026-11-10] notes on the
+stage split and the radial integral constraint. The S_k and Malmquist work is Stage 4B; do not
+start it here.
+Check that data/external/nyu_vagc_dr72_mask/ascii/lss_combmask.dr72.ply is complete. Then implement
+in src/dvcorr/selection/: the mangle mask cut to Tempel's cap and rasterized at nside >= 512, the
+radial selection n(s) of the 179,681-tracer sample, and a seeded random catalog (size factor, n(s)
+method and smoothing scale in config). Write the random procedure as one function that takes a
+tracer sample and returns its randoms, so the Stage 9 mocks can call it on their own n(s). Compare
+shuffle with smoothed n(s) with a hard edge, recommend a primary, and ask me to choose. Give the
+random draw its own seed and extend the seed-allocation test.
+Cache the randoms (rule 7). Notebook: mask map and area (explain 7,221 against the galaxy-pixel
+estimate), data/random n(s) ratio (look at the last bins before the edge specifically),
+data/random angular ratio map before and after completeness weighting, and nbar_T(s) vs distance.
+Tell me what each plot should look like if the randoms are right, and whether ours do. Report any
+change to the 26,302 centers. Update the architecture.md index line.
+Then do the same for the 2MASS density field, using in_twomrs_footprint, and build the randoms of
+each CF4 velocity sample.
+```
+
+---
+
+## Stage 4B [2026-11-10]: Velocity selection and Malmquist bias  → `src/dvcorr/selection/`
+
+<!-- roadmap
+missions: |
+  [ ] Double-correction audit: what each CF4 source's DM already contains, written down before any $S_k$
+  [ ] A selection function $S_k$ for every velocity sample (CF4 groups; each Phase B source)
+  [ ] MDPL2 test: true against biased $u$, objects at redshift positions, injected scatter matching eDM per source; the shift in $\zeta_1$ against its error bar
+  [ ] Recommendation brought to Adi: a correction only if the shift is not small
+  [ ] If a correction is built: scheme chosen with Adi, and the corrected $\zeta_1$ recovers the true one on MDPL2
+-->
+
+**What this stage is for.** Decide whether the CF4 velocities need a Malmquist correction before
+the source-by-source comparison of Stage 8B, and build one only if they do. It runs in parallel
+with Stages 5–8 and gates Stage 8B, not the first data measurement (Stage 6). It was split out of
+Stage 4 on 2026-11-10, so that the first measurement is not blocked by the least-defined piece of
+the plan or by the CF4 individuals table, which is not downloaded.
+
 ### [2026-10-14] Velocity-tracer selection and Malmquist bias
+
+*(Moved here from Stage 4 on 2026-11-10, carrying the 2026-11-04 and 2026-11-11 additions: the
+double-correction audit, the K22 caveat and the corrected σ_d. The [2026-11-10] notes below
+tighten the mechanism and reorder the work.)*
 
 The advisor wants the velocities corrected for Malmquist bias with a selection function. That is a
 second, separate use of selection: it does not normalize ζ, it **removes a bias from u itself**.
@@ -858,153 +1159,104 @@ Strauss & Willick 1995 is the reference for the taxonomy.
   the effect. **[2026-11-04]** Check that the injected scatter matches the data's eDM distribution
   per source.
 
-### [2026-11-03] External references for this stage, and how to use each
+### [2026-11-10] The mechanism, tightened
 
-Nothing online replaces our own Tempel randoms. Nobody publishes randoms for Tempel's groups,
-and ours must stop at the EDD z = 0.1 clip in any case. What follows are **checks and ready-made
-pieces**. Each data set sits in its own directory under `data/external/` (gitignored). Every paper
-has a `.txt` twin with `=== page N ===` markers in `literature/`.
+This refines the mechanism bullet above and supersedes its "so at a fixed cz, the measured u is
+biased" as the whole story.
 
-#### Data
+- **Positions are redshift-space** (a frozen convention). So the classical distance-space Malmquist
+  bias, homogeneous or inhomogeneous, does not enter the pair geometry. That is why Nusser placed
+  objects at their redshifts. What remains is **selection bias on the distance estimate at fixed
+  redshift**.
+- CF4's sources already carry such corrections: 6dFGSv re-normalized with J < 13.38, the H I
+  flux-bias adjustment of the K22 BTFR, Howlett's FP fit (see the audit above and the references
+  below). A second correction risks correcting twice. *(Fixed when merged: the review's text named
+  Kourkchi's residual TF bias, i.e. K20b, which the 2026-11-11 audit shows CF4 superseded.)*
+- A purely radial bias δu(cz) moves the **monopole**. It enters the dipole only through the
+  realized line-of-sight asymmetry of the density around the centers, which is zero in the mean
+  once the randoms remove the window. So it adds scatter, not a first-order bias.
 
-- **NYU-VAGC dr72 angular randoms.** `data/external/nyu_vagc_dr72_random/lss_random-0.dr72.dat`,
-  1,962,944 points from Zenodo record 10257229. This is Blanton's original NYU file; the NYU
-  server itself did not respond. The columns are RA, Dec (deg), mangle polygon index, and a fourth
-  column we have not identified. It is *not* polygon area, because it varies within a polygon, so
-  leave it alone until it is identified. It covers the DR7 Legacy footprint, the "main contiguous
-  area" Tempel used. **[2026-11-04]** The NYU page says these randoms have equal surface density
-  (outside the bright-star mask), and that the polygon index refers to `lss_geometry`, not
-  `lss_combmask` (636,921 and 653,897 polygons).
-  *Use [changed 2026-11-04]:* an independent check of the rasterized mask and of its area. The cap
-  holds 1.76 M of them, about 10× the tracers, which is too few for our randoms, so we still draw
-  our own.
-- **NYU-VAGC mangle mask [2026-11-04].** `data/external/nyu_vagc_dr72_mask/ascii/lss_combmask.dr72.ply`,
-  the survey geometry, 367,947,292 bytes and 653,897 polygons, 7,818.3 deg². Complete and checked on
-  2026-11-04, after an earlier download stopped at about a third of the file. All its weights are 1.
-  Whether it already excludes the bright-star mask is still to be checked against `lss_bsmask`.
-  To fetch it again: the server omits its intermediate certificate, so `curl` fails with exit 60. Fetch that
-  certificate from the URL in the server's certificate, verify it against the system roots, and
-  pass the bundle with `--cacert`. Do not use `-k`. Base URL:
-  `https://sdss.physics.nyu.edu/lss/dr72/ascii/`.
-  *Use:* the angular selection of the Tempel randoms.
-- **NYU-VAGC window, for completeness [2026-11-04, not downloaded].** `window.dr72<sample>0.ply`,
-  about 90 MB, in `https://sdss.physics.nyu.edu/lss/dr72/<sample>/0/lss/`. Its polygon weights are
-  the completeness. `bright` and `safe` stop at r = 17.6, while `full` and `all` allow 20, with the
-  limits by position in each `mregion` file. Choose the sample that fits Tempel's r < 17.77 when the
-  completeness test is run.
-- **Howlett+ 2022 SDSS peculiar-velocity catalog**, Zenodo record 6824749 v1.1.0, in
-  `data/external/howlett2022_sdss_pv/`. It is the source of CF4's SDSS FP subsample: CF4 Table 1
-  (p25 of 2209.11238) lists "sdss 34045, Howlett et al. (2022)".
-  - `SDSS_PV_public.dat`: 34,059 early-type galaxies, z_cmb < 0.1. Columns are described in
-    `data_description.pdf`. It already carries **Tempel 2017 group IDs** (`IDgroupT17`,
-    `NgroupT17`, `zcmb_group`; 0 means ungrouped). 15,178 of its 15,439 groups are in our
-    `SDSS_Tempel.csv`, and `Ng` agrees for every one of them. It also has `in_mask`, with the VAGC
-    mask (33,121 inside, 938 outside), `nbar` (h³ Mpc⁻³), and skew-normal log-distance PDFs:
-    `logdist_corr`, `_err`, `_alpha`. The `_corr` set is the preferred one, but its zero point
-    should be set at group level.
-  - `SDSS_randoms_public.dat`: 4,000,000 randoms (RA, Dec, z_cmb, nbar). They were built with the
-    method we plan for Tempel: mangle angular randoms in the VAGC mask, with redshifts drawn from a
-    smoothed spline fit to the data's n(z) (§2.6, p6 of 2201.03112).
-  - *Use 1, ready-made $S_k$:* these randoms *are* the selection function of the SDSS FP velocity
-    sample, both angular and radial. In the Malmquist step they serve directly as $S_k$ for
-    CF4's SDSS FP source, and in Phase B (Stage 8B) for that source alone. Only CF4's groups
-    and the 6dFGSv/TF sources need $S_k$ built from scratch. **[2026-11-04]** This $S_k$ describes
-    the sample, for example in mocks. It does not justify a second correction, since these PDFs
-    already encode the selection (see the audit above).
-  - *Use 2, method template:* compare its data/random n(z) with ours for Tempel. The two samples
-    share sky and depth, so the edge behaviour near z = 0.1 should look alike. A softer edge in
-    our randoms than in theirs is a warning sign (see the 2026-11-02 note above).
-  - *Use 3, cross-checks for Stage 8B:* compare its `logdist_corr` with CF4's SDSS distance
-    moduli, galaxy by galaxy, to see CF4's zero-point recalibration. Its `IDgroupT17` lets us
-    check, independently, how CF4 assigned these galaxies to groups.
-  - **Mocks [changed 2026-11-04]:** `mocks.tar.gz`, 2,048 mocks with true and observed FP
-    parameters, 10,643,218,721 bytes. They live on the larger disk, through the symlink
-    `data/external/howlett2022_sdss_pv_mocks`. Complete and checked on 2026-11-04: size and MD5
-    (`9ba3e8876f6f08a2af00d30cbf1c6cd9`) match Zenodo and `gzip -t` passes. Not yet unpacked. They
-    are the natural external test for the Malmquist correction (Stage 9): the correction should take
-    the observed logdist back to the true one. To fetch again, use
-    `curl -L -C - -o mocks.tar.gz https://zenodo.org/api/records/6824749/files/mocks.tar.gz/content`.
-    Use this record, because Zenodo 6640513 is the superseded v1.0.0.
+### [2026-11-10] The work, reordered
 
-#### Papers (`literature/<arXiv id>.pdf` + `.txt`)
+1. Build S_k(cz, n̂) for each velocity sample (as above), from the CF4 randoms of Stage 4, so the
+   two are built once. For CF4's SDSS FP source, Howlett's randoms are S_k ready-made (below).
+2. **Run the MDPL2 test first:** true u against biased u, with CF4-like σ_d and selection and the
+   objects at their redshift positions. Measure the shift in ζ₁ against the error bar.
+3. **Recommendation to bring to Adi:** build per-source S_k corrections only if the shift is not
+   small. It is the advisor's request, so this is his call.
+4. If a correction is built, choose the scheme with Adi (per-object from S_k, or forward-modelled
+   in the Stage 9 mocks) and show on MDPL2 that the corrected ζ₁ returns to the true one.
+5. If ξ_Tu,1 becomes a primary statistic (see the scope note in "The advisor's plan"), the S_k
+   also give the velocity-tracer randoms that ξ_Tu needs for its window.
+
+**Open questions for Adi.**
+
+- Given that positions are in redshift space and CF4's sources carry their own corrections, is a
+  further correction wanted at all, or only if the MDPL2 test shows a shift that is not small?
+  (Recommendation: the latter.)
+- Per-object correction or forward model? Homogeneous only, or inhomogeneous with the density
+  field? (Carried from `advisor_notes.md`, 2026-10-14.)
+
+### External references for this stage (moved from Stage 4 on 2026-11-10)
+
+- **Howlett+ 2022 SDSS PV randoms**, `data/external/howlett2022_sdss_pv/SDSS_randoms_public.dat`
+  (described in Stage 4). *Use 1, ready-made $S_k$:* these randoms *are* the selection function of
+  the SDSS FP velocity sample, both angular and radial. In the Malmquist step they serve directly
+  as $S_k$ for CF4's SDSS FP source, and in Phase B (Stage 8B) for that source alone. Only CF4's
+  groups and the 6dFGSv/TF sources need $S_k$ built from scratch. **[2026-11-04]** This $S_k$
+  describes the sample, for example in mocks. It does not justify a second correction, since these
+  PDFs already encode the selection (see the audit above).
+- **Mocks [changed 2026-11-04]:** `mocks.tar.gz`, 2,048 mocks with true and observed FP
+  parameters, 10,643,218,721 bytes. They live on the larger disk, through the symlink
+  `data/external/howlett2022_sdss_pv_mocks`. Complete and checked on 2026-11-04: size and MD5
+  (`9ba3e8876f6f08a2af00d30cbf1c6cd9`) match Zenodo and `gzip -t` passes. Not yet unpacked. They
+  are the natural external test for the Malmquist correction (Stage 9): the correction should take
+  the observed logdist back to the true one. To fetch again, use
+  `curl -L -C - -o mocks.tar.gz https://zenodo.org/api/records/6824749/files/mocks.tar.gz/content`.
+  Use this record, because Zenodo 6640513 is the superseded v1.0.0.
 
 | Paper | Where | Use in this stage |
 | --- | --- | --- |
-| Branchini+ 2012, `1202.5206` | p4, eqs. 9–10, Fig. 1 | The 2MRS selection Nusser used: dN/ds = A S(s) s², with S from the F/T estimator (eq. 10). The curve is not tabulated. Compare its shape with our 2MRS n(s), or apply eq. 10 to our 2MRS file. Their sample is semi-volume-limited, so expect differences in shape, not identical curves. |
-| Lavaux & Hudson 2011 (2M++), `1105.6107` | p2, §2.4, p9 | Precedent for our footprint recipe: they sample the VAGC `lss_combmask.dr72.ply` onto HEALPix at nside 512, and build the 2MRS mask and completeness maps. Their mask files themselves are on VizieR, which was unreachable. **[2026-11-04]** Optional cross-check on the 2MRS n(s): their K-band LF, α = −0.94, M* − 5 log h = −23.28 (paper value, to verify). It was fitted at K < 11.5, \|b\| > 10, not our K ≤ 11.75. |
-| Howlett+ 2022, `2201.03112` | p3 (cuts table), p6 §2.6 (randoms) | How the SDSS FP selection and its randoms were made (see above). |
 | Tully+ 2023 (CF4), `2209.11238` | p9–11 (6dFGSv), p11 (SDSS FP) | $S_k$ for 6dFGSv: CF4 re-normalized its Malmquist correction with **J < 13.38** (formerly 13.65). So $S_k$ = the 6dF footprint × J < 13.38. **[2026-11-04]** That correction, and the morphology one, are already in the moduli, so this $S_k$ describes the sample and is not a second correction. |
 | Kourkchi+ 2020 (CF4-TF), `2009.00733` | p16–19, §3.2, Table 3 | Residual Malmquist bias of the TF sample, $B_\lambda(\mathrm{DM}) = 0.01\sum_n B_n(\mathrm{DM}-31)^n$ per band (r, i, z, W1). **[changed 2026-11-11]** It describes the K20b distances, which CF4 superseded with the K22 BTFR (CF4 p4). It is neither a correction nor a check for CF4's TF moduli. Only its §5 2mtf adjustment survives into CF4 (CF4 p5). |
 | Kourkchi+ 2022 (CF4 BTFR), `2201.13023` **[added 2026-11-11]** | p4 eq. 7, p6–7 §2.5, p8 eq. 9 | The source of CF4's main TF subsample. Its H I flux-bias correction (the pseudo gas mass) is already in the moduli. See the audit's K22 caveat: the correction uses the observed V_ls. |
 | Boubel+ 2025, `2504.10589` | whole paper | Correction scheme option A for the advisor: selection inside the TF likelihood, with Malmquist and Eddington bias handled jointly. |
 | Duangchan+ 2026 (A&A), `2507.22236` | p2–6 | Correction scheme option B: forward modelling with 64 mocks that copy CF4's selection *per subtype*, in position and magnitude, followed by a simulation-based correction. Their finding: incompleteness amplifies the flow beyond about 160 h⁻¹ Mpc. Their per-subtype mock construction is a template for our MDPL2 Malmquist test. We found no public mocks or code; Zenodo 16929459 holds only a talk. |
 
-#### Not obtained, still worth having
-
-- **Tempel 2017 galaxy table from VizieR** (J/A+A/602/A100). Its `dist_edge` column (comoving
-  distance to the survey-mask border) and its `lam`, `eta` columns are missing from our
-  `SDSS_Tempel.csv`. `dist_edge` is the best independent test of our footprint *edges*: galaxies
-  our HEALPix map puts near the boundary should have small `dist_edge`. CDS
-  (`cdsarc.cds.unistra.fr`) timed out from this machine on 2026-11-03, even outside the sandbox,
-  and the Harvard mirror returned 502. Try again with
-  `curl -O https://cdsarc.cds.unistra.fr/ftp/J/A+A/602/A100/ReadMe` and take the galaxy table
-  it lists. **[2026-11-04]** Tempel 2017 (p12) also names `cosmodb.to.ee`, but that host did not
-  resolve from this machine on 2026-11-04. This full table would also supply the magnitudes that
-  luminosity weighting needs.
-- **Papers, to download [2026-11-04]:** Hoffman+ 2024 (`2311.01340`, the BGc treatment of lognormal
-  bias), Strauss & Willick 1995 (bias taxonomy), Tempel+ 2014 (`1402.1350`, the 7,221 deg²), and
-  Martínez+ 2009 (the mask behind it). Read the first two, along with Tully+ 2023 and Kourkchi+ 2020,
-  before designing the correction.
-
-#### Generate ourselves [2026-11-04]
-
-- The Tempel randoms: no public catalog exists for Tempel's groups and singletons clipped at the
-  EDD z = 0.1.
-- The radial n(s) of that sample.
-- The S_k and the randoms of the combined CF4 groups, which nobody publishes. Take each source's
-  magnitude limits and scatter from its paper, and never invent them.
-
-**Done when:** both ratio plots are flat, and the random catalog is cached (rule 7) and reproducible
-from a seed. **[2026-10-14]** M has its randoms as well, every velocity sample has an S_k, and the
-MDPL2 Malmquist test recovers the true ζ₁. **[2026-11-04]** The double-correction audit is written
-down, the velocity samples have their randoms, and the angular ratio map is shown before and after
-completeness weighting.
+**Done when:** every velocity sample has an S_k; the MDPL2 test has measured the shift in ζ₁ from
+the biased u against the error bar; Adi has decided, on that number, whether a correction is
+built; and, if it is, the corrected ζ₁ recovers the true one on MDPL2 before any corrected real
+velocity is plotted.
 
 **Prompt to start it:**
 
 ```text
-Start Stage 4 of docs/real_data_roadmap.md (selection function and randoms).
-Read CLAUDE.md, docs/advisor_notes.md, docs/architecture.md (the selection/ entry) and that stage
-first. Begin with the double-correction audit: for each CF4 source, write down what its DM already
-contains, with page references, and show me the table before anything else.
-Check that data/external/nyu_vagc_dr72_mask/ascii/lss_combmask.dr72.ply is complete. Then implement
-in src/dvcorr/selection/: the mangle mask cut to Tempel's cap and rasterized at nside >= 512, the
-radial selection n(s) of the 179,681-tracer sample, and a seeded random catalog (size factor in
-config). Compare shuffle with smoothed n(s) with a hard edge, recommend a primary, and ask me to
-choose. Give the random draw its own seed and extend the seed-allocation test.
-Cache the randoms (rule 7). Notebook: mask map and area (explain 7,221 against the galaxy-pixel
-estimate), data/random n(s) ratio including the last bins, data/random angular ratio map before
-and after completeness weighting, and nbar_T(s) vs distance. Tell me what each plot should look
-like if the randoms are right, and whether ours do. Report any change to the 26,302 centers.
-Update the architecture.md index line.
-Then do the same for the 2MASS density field, using in_twomrs_footprint, and build the randoms of
-each CF4 velocity sample. Finally, for the Malmquist part: propose the per-sample selection
-functions S_k and a correction scheme for only what the audit shows is still missing, and wait for
-my choice. Implement it and run the MDPL2 Malmquist test (true vs biased vs corrected zeta_1, with
-injected scatter matching eDM per source) before any correction touches real velocities.
+Start Stage 4B of docs/real_data_roadmap.md (velocity selection and Malmquist bias).
+Read CLAUDE.md, docs/advisor_notes.md and that stage first, including the [2026-11-10] notes on
+the mechanism (positions are redshift-space; CF4's sources carry their own corrections), the
+2026-11-11 double-correction audit table and its K22 caveat, and the reordered work. Build a
+selection function S_k(cz, n-hat) for each velocity sample in src/dvcorr/selection/, from the
+Stage 4 CF4 randoms (use Howlett's SDSS randoms for the SDSS FP source). Then run the MDPL2
+test before anything else: a carved sphere, objects at redshift positions, CF4-like sigma_d and
+selection with injected scatter matching eDM per source, zeta_1 on the true u against the biased
+u, with its error bar. Report the shift per
+bin and in sigma, and the monopole shift separately (rule 6). Do NOT build a correction yet:
+tell me whether the shift is small, and wait for my decision with Adi. Any correction covers only
+what the audit shows is still missing. Seeds and config values as usual (rules 4, 7).
 ```
 
 ---
 
-## Stage 5: Move the estimator from the box to the sky  → `notebooks/13_sky_estimator_validation.ipynb`
+## Stage 5: Move the estimator from the box to the sky  → `notebooks/15_sky_estimator_validation.ipynb`
 
 <!-- roadmap
 missions: |
-  [ ] Masked-sky normalization written out and agreed (reduces to Nusser eq. 24)
-  [ ] Sky estimator built on the existing per-center shell sums, no fork
+  [ ] Masked-sky normalization written out and agreed (reduces to Nusser eq. 24), with per-center weights, and per-center normalization against a ratio of sums decided
+  [ ] Sky estimator built on the existing per-center shell sums, no fork, taking per-center weights
   [ ] Bridge test: masked MDPL2 reproduces the full-box result, as a pytest test
+  [ ] Bridge test with randoms from the mock's fitted n(s) against randoms from the true selection: radial-integral-constraint suppression measured
   [ ] Sky sign gates ($\zeta_1 > 0$, $\xi_{Tu,1} < 0$) and the velocity-shuffle null pass
-  [ ] Notebook 13: full box against masked, with and without randoms
+  [ ] Notebook 15: full box against masked, with and without randoms
   [ ] Velocity centers without a position dropped (26,302 → 26,301 for T, 38,003 → 37,960 for M)
 -->
 
@@ -1042,28 +1294,55 @@ zero.
 drops them explicitly as velocity centers (1 for T, 43 for M), since no shell can be centered there,
 and says how many it dropped. A NaN must never reach the shell sums.
 
+**[2026-11-10] Weights, the normalization choice, and two more bridge checks.**
+
+- **Weights.** With no cz cut the estimator must take a weight per velocity center (see "What the
+  no-cz-cut decision changes downstream"). The weighting scheme itself is a decision for you and
+  Adi, made on mocks. The estimator only has to accept any w_α, with w = 1 reproducing the formula
+  above.
+- **Per center or ratio of sums.** The formula above normalizes each center by its own expected
+  count. Where n̄_T(s) is small (deep centers, near the z = 0.1 edge) that count is small and the
+  center gets a very large effective weight. The alternative is a ratio of sums over all centers
+  (Σ w u · μ-sum over Σ w · expected count). **Decision for you and Adi**, taken together with the
+  weights. Recommendation: the ratio of sums, because it keeps the weights doing what they say and
+  cannot be dominated by a few centers in a thin shell; check on the bridge test that it reduces to
+  eq. 24 in the uniform limit. The "written out and agreed" mission covers this choice.
+- **The radial integral constraint (from Stage 4).** Run the bridge test twice: with randoms drawn
+  from the mock's own fitted n(s) (the procedure used on data) and with randoms from the known true
+  selection. The difference is the suppression of line-of-sight modes, measured.
+- **ξ_Tu on the sky.** The group-centered ξ_Tu that runs alongside is normalized by realized pair
+  counts, but its window dipole comes from how the velocity tracers are distributed around each
+  group. On the bridge test the velocity tracers are a known MDPL2 selection, so their randoms are
+  available. On data they need Stage 4B's S_k (see the scope note in "The advisor's plan").
+
 **Done when:** the bridge test and both sky sign gates pass as `pytest` tests, and the notebook shows
-the curves with and without the random correction.
+the curves with and without the random correction. **[2026-11-10]** Also: the estimator takes
+weights, the normalization choice is agreed, and the fitted-n(s) against true-selection bridge run
+has measured the radial-integral-constraint suppression.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 5 of docs/real_data_roadmap.md (move the estimator from the box to the sky).
 Read CLAUDE.md, the docstrings of src/dvcorr/estimators/shell_dipole.py and
-src/dvcorr/pipeline/velocity_centered.py, and that stage first. Before coding, write out the
-masked-sky normalization you will implement and how it reduces to Nusser eq. 24 in the
-full-sky limit, and wait for my OK. Then implement it by reusing the existing per-center shell
-sums (data pass + random pass), never by editing signs or forking the estimator. Add tests:
-the sky sign gates (zeta_1 > 0, xi_Tu,1 < 0 on a toy infall at real Tempel/CF4 positions),
-the velocity-shuffle null, and the MDPL2 bridge test (masked sky estimator vs full-box result).
-Notebook 13 shows: full box vs masked with randoms vs masked without randoms, dipole and
-monopole as separate figures (rule 6), default binning (rule 10). Ask me before any long
-full-catalog run. Use the reviewer agent on the finished diff.
+src/dvcorr/pipeline/velocity_centered.py, and that stage first, including the [2026-11-10]
+notes and the "What the no-cz-cut decision changes downstream" section. Before coding, write
+out the masked-sky normalization you will implement, with per-center weights w_alpha, both as a
+per-center normalization and as a ratio of sums, and how each reduces to Nusser eq. 24 in the
+full-sky, w = 1 limit; wait for my OK on which one. Then implement it by reusing the existing
+per-center shell sums (data pass + random pass), never by editing signs or forking the
+estimator. Add tests: the sky sign gates (zeta_1 > 0, xi_Tu,1 < 0 on a toy infall at real
+Tempel/CF4 positions), the velocity-shuffle null, and the MDPL2 bridge test (masked sky
+estimator vs full-box result). Run the bridge test with randoms from the mock's fitted n(s)
+and with randoms from the true selection, and report the difference. Notebook 15 shows: full
+box vs masked with randoms vs masked without randoms, dipole and monopole as separate figures
+(rule 6), default binning (rule 10). Ask me before any long full-catalog run. Use the reviewer
+agent on the finished diff.
 ```
 
 ---
 
-## Stage 6: First measurement on real data  → `notebooks/14_first_data_dipole.ipynb`
+## Stage 6: First measurement on real data  → `notebooks/16_first_data_dipole.ipynb`
 
 <!-- roadmap
 missions: |
@@ -1072,7 +1351,8 @@ missions: |
   [ ] Depth cut for the M velocity centers decided with the advisor
   [ ] Nusser's linear 7 h⁻¹ Mpc binning, after confirming its edges
   [ ] Linear-theory overlay; sign, shape and amplitude against theory written down
-  [ ] With and without the Malmquist correction
+  [ ] With and without the Malmquist correction, only if Stage 4B builds one
+  [ ] $z_{\rm eff}$ of each weighted sample stated
 -->
 
 **What this stage is for.** This is the first look at the real signal: Nusser's Fig. 2 top panel,
@@ -1110,21 +1390,43 @@ monopole looks healthy.
   mostly at 200–300 h⁻¹ Mpc and M mostly at 40–100, so the T-against-M comparison is like-for-like
   only on the cz < 10,000 variant.
 
+**[2026-11-10] Amendments.**
+
+- **Malmquist on/off is conditional.** "Show the curve with and without it" (above) applies only
+  if Stage 4B decides to build a correction. Stage 6 does not wait for Stage 4B; if 4B is not
+  finished, the curves are uncorrected and say so.
+- **Weights.** The primary curves use the weighting scheme agreed in Stage 5 (see "What the
+  no-cz-cut decision changes downstream"). The w = 1 curve is the cz < 10,000 Nusser-like variant.
+- **The amplitude statement needs care.** "ζ₁ scales as b_T / b_2MRS" assumes one b_T. In a
+  flux-limited group sample the tracers at 50 and at 250 h⁻¹ Mpc are different halos, so the
+  comparison uses the pair-weighted effective bias from Stage 7. Until Stage 7 exists, the
+  amplitude is written down as a ratio to theory with b left as a free number.
+- **Effective redshift.** State z_eff of each weighted sample: about 0.07 at full depth, about
+  0.02 for cz < 10,000. The mocks are a z = 0 snapshot, and ΛCDM fσ8 differs by a few per cent
+  between the two (≈ 0.43 at z = 0 per this roadmap, 0.448 at z = 0.073 per Lai et al. 2023). The
+  theory overlay uses f and σ8 at z_eff.
+- **Freeze before fitting.** The cut, the weights, the binning, the fit range and the covariance
+  are fixed on mocks (Stages 9–11) before any data fσ8 is looked at. Stage 6 looks at the curve's
+  sign, shape and rough size only; no fσ8 is fitted from it.
+
 **Done when:** both binnings are plotted, the sign and shape are right, and the amplitude
 relative to theory has been written down. **[2026-10-14]** This holds for both T and M.
+**[2026-11-10]** z_eff of each weighted sample is stated next to the amplitude.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 6 of docs/real_data_roadmap.md (first measurement on real data).
-Read CLAUDE.md, .claude/rules/plotting.md and that stage first. Using only library functions
-from Stages 1-5, build notebooks/14_first_data_dipole.ipynb: zeta^V and zeta^M with
-monopoles (separate figures), on the default binning, for CF4 groups against both the
-Tempel (T) and 2MASS (M) density fields, with and without the Malmquist correction. Then state the edges of Nusser's
+Read CLAUDE.md, .claude/rules/plotting.md and that stage first, including the [2026-11-10]
+amendments. Using only library functions from Stages 1-5, build
+notebooks/16_first_data_dipole.ipynb: zeta^V and zeta^M with monopoles (separate figures), on
+the default binning, for CF4 groups against both the Tempel (T) and 2MASS (M) density fields,
+with the weights agreed in Stage 5 (and the w = 1, cz < 10,000 variant). Add the with/without
+Malmquist curves only if Stage 4B has built a correction. Then state the edges of Nusser's
 linear 7 h^-1 Mpc binning and wait for my yes before running it. Overlay the linear-theory
-dipole from dvcorr.theory (state the b, f, sigma8 you use). Go through the roadmap's
-"what right / what wrong looks like" list one item at a time and tell me which
-holds. No error bars yet.
+dipole from dvcorr.theory (state the b, f, sigma8 and z_eff you use). Go through the roadmap's
+"what right / what wrong looks like" list one item at a time and tell me which holds. No error
+bars yet, and no fsigma8 fit: those choices are frozen on mocks first.
 ```
 
 ---
@@ -1136,7 +1438,8 @@ missions: |
   [ ] Method chosen: counts in spheres or $\xi_{TT}$ with the randoms
   [ ] Validated on masked MDPL2 against the b of notebook 09
   [ ] $b_T$ with an error bar for the primary sample and one `Ng` split
-  [ ] $b_T(s)$, or at least $b_T$ in two depth bins that cover the CF4 centers
+  [ ] $b_T(s)$ in depth slices that cover the CF4 centers (at least two), and the pair-weighted effective bias that matches the Stage 5 weights
+  [ ] Real- or redshift-space $\sigma_{8g}$ stated, with the Kaiser factor handled
 -->
 
 **What this stage is for.** Measure how strongly Tempel groups trace the matter (b_T, or σ8g as
@@ -1153,20 +1456,44 @@ not, richness is not tracking mass.
 least b_T in two depth bins. The bins must cover the CF4 centers (s = 95–263 h⁻¹ Mpc, 16–84%, median
 208, *measured 11-04*), because a nearby volume-limited cut would measure a different population.
 
+**[2026-11-10] Bias depends on depth.** In a flux-limited group sample the tracers at 50 and at
+250 h⁻¹ Mpc are different halos, and an `Ng` cut is not a fixed mass cut across distance. So a
+single b_T is not well defined.
+
+- Measure b_T(s) in depth slices. A volume-limited subsample is an option only if its depth
+  reaches the CF4 centers (see the 11-04 note above); a nearby one measures a different population.
+- Quote the **pair-weighted effective bias** that matches the Stage 5 weights: the b that the
+  weighted ζ actually sees.
+- The mocks (Stage 9) abundance-match per distance. Matching n̄_T(s) with a mass threshold already
+  implies a threshold that changes with s, and so a b that changes with s.
+- **State whether σ8g is real-space or redshift-space.** The redshift-space monopole carries the
+  Kaiser factor b² + 2bf/3 + f²/5, which contains f. So either use a projected statistic, iterate
+  with f, or fit ξ_TT and ζ jointly (the README's planned joint fit). **Decision for you and
+  Adi.** Recommendation: a projected statistic (w_p) for the primary b_T, because it removes f at
+  the source and needs no iteration; the joint fit as a later variant.
+- If richness splits are wanted, check whether the EDD Tempel table carries a group luminosity or
+  mass column that is defined consistently with distance (check the column dictionary; it may not
+  exist). `Ng` alone is not.
+
 **Done when:** b_T (or σ8g) is known with an error bar for the primary sample and for one richness
-split. **[2026-11-04]** It is also known in at least two depth bins.
+split. **[2026-11-04]** It is also known in at least two depth bins. **[2026-11-10]** Also: b_T(s)
+per depth slice and the pair-weighted effective bias, with the real- or redshift-space choice
+stated.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 7 of docs/real_data_roadmap.md (bias of the Tempel group tracer).
-Read CLAUDE.md, the docstring of src/dvcorr/pipeline/galaxy_bias.py and that stage first.
-Propose how to measure sigma_8g / b_T on the real (non-periodic, masked) sample, either
-counts-in-spheres as Nusser section 5 does or xi_TT with the Stage 4 randoms, and wait for my choice.
-Then implement it as library code, check it first on a masked MDPL2 sample where b is known
-from notebook 09, and only then run it on Tempel. Report b_T for the primary sample, for an
-Ng cut, and in at least two depth bins that cover the CF4 centers, and say whether the trends make
-sense.
+Read CLAUDE.md, the docstring of src/dvcorr/pipeline/galaxy_bias.py and that stage first,
+including the [2026-11-04] and [2026-11-10] notes that the bias depends on depth.
+Propose how to measure sigma_8g / b_T on the real (non-periodic, masked) sample: counts-in-spheres
+as Nusser section 5 does, xi_TT with the Stage 4 randoms, or a projected w_p; say whether each
+gives real- or redshift-space sigma_8g and how the Kaiser factor is handled; and wait for my
+choice. Then implement it as library code, check it first on a masked MDPL2 sample where b is
+known from notebook 09, and only then run it on Tempel. Report b_T(s) in at least two depth slices
+that cover the CF4 centers, the pair-weighted effective bias for the Stage 5 weights, and b_T for
+an Ng cut, and say whether the trends make sense. Check the column dictionary for a group
+luminosity or mass column before proposing any richness split.
 ```
 
 ---
@@ -1176,7 +1503,7 @@ sense.
 <!-- roadmap
 missions: |
   [ ] 100 seeded bootstrap realizations of u
-  [ ] Error bars on the notebook 14 figures; bootstrap covariance saved
+  [ ] Error bars on the notebook 16 figures; bootstrap covariance saved
   [ ] Bar size compared with the signal in each bin
 -->
 
@@ -1190,27 +1517,38 @@ the RMS scatter of the realizations. *Expect* these bars to be **smaller** than 
 cosmic-variance band (Nusser §6.1). If they dominate, the σ_u model is wrong or the cz cut is too
 deep.
 
+**[2026-11-10] Expect, rewritten for the full-depth sample.** The paragraph above is Nusser's
+statement about a shallow (cz < 10,000) sample, and it holds for that variant only. At full depth
+(median σ_u 4,430 km/s) the measurement noise may dominate the cosmic variance, and that is not by
+itself a bug. The check of the σ_u model is Stage 1's std(v/σ_u) ≈ 0.91–0.98, not the ratio of the
+bootstrap to the mock band. **Role of the bootstrap:** it gives the display error bars and a
+cross-check of the velocity-noise part of the covariance; the mocks carry the velocity errors and
+give the full covariance (Stage 10), so the bootstrap is never added on top of them.
+
 **Done when:** Stage 6's figure carries bootstrap error bars and their covariance is saved.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 8 of docs/real_data_roadmap.md (observational bootstrap error bars).
-Read CLAUDE.md and that stage first, and remind me what Stage 1 concluded about sigma_u. Implement
-the bootstrap as a recombination where possible (see the "null is R realizations" contract
-in docs/architecture.md), seeded with its own seed. Add the error bars to the notebook 14
-figures and save the bootstrap covariance. Tell me how big the bars are relative to the signal
-per bin, and whether that matches Nusser's statement that velocity errors are subdominant.
+Read CLAUDE.md and that stage first, including the [2026-11-10] rewrite of the expectation, and
+remind me what Stage 1 concluded about sigma_u. Implement the bootstrap as a recombination
+where possible (see the "null is R realizations" contract in docs/architecture.md), seeded with
+its own seed, with the Stage 5 weights. Add the error bars to the notebook 16 figures and save
+the bootstrap covariance (it is a display bar and a cross-check, not a term added to the mock
+covariance). Tell me how big the bars are relative to the signal per bin, separately for the
+full-depth primary and the cz < 10,000 variant, and compare the latter with Nusser's statement
+that velocity errors are subdominant.
 ```
 
 ---
 
-## Stage 8B [2026-10-14]: CF4 individuals, source by source (Phase B)  → `notebooks/15_cf4_sources.ipynb`
+## Stage 8B [2026-10-14]: CF4 individuals, source by source (Phase B)  → `notebooks/17_cf4_sources.ipynb`
 
 <!-- roadmap
 missions: |
-  [ ] One CF4-individuals sample per source, each with its Malmquist correction and bootstrap
-  [ ] $\zeta_1$ per source, paired with a density field that covers it
+  [ ] One CF4-individuals sample per source, each with its bootstrap, and its Malmquist correction if Stage 4B builds one
+  [ ] One template amplitude $A_k$ per source with its error, paired with a density field that covers it; $\zeta_1(r)$ curves for SDSS FP, 6dF FP and TF only
   [ ] Individuals against groups, and source against source, as ratios with bands
   [ ] Every source labelled; the verdict written into the advisor notes
 -->
@@ -1224,7 +1562,7 @@ trusted. The advisor's suspect is 6dFGS.
 **Do.**
 
 - For each source k (SDSS FP, 6dFGS FP, TF, SNIa, SBF, and any others the Stage 1 addendum finds),
-  run ζ₁ with its own Malmquist correction (S_k from Stage 4) and its own bootstrap (Stage 8).
+  run ζ₁ with its own Malmquist correction (S_k from Stage 4; **[2026-11-10]** now Stage 4B, and the correction only if 4B builds one) and its own bootstrap (Stage 8).
   Sources with too few objects at cz < 10,000 (SBF, SNII) are reported as counts, not curves.
   **[2026-11-04]** "Its own correction" means only what Stage 4's double-correction audit shows is
   still missing. For SDSS FP, use the Howlett catalog and randoms listed in Stage 4.
@@ -1247,6 +1585,23 @@ trusted. The advisor's suspect is 6dFGS.
      averaging?* Test whether it grows with a group's angular extent or membership. If it does,
      `Vcmb` is the right group value. This matters mostly for the M arm.
 
+**[2026-11-10] Amendments.**
+
+- **Gate.** This stage waits for Stage 4B (velocity selection and the Malmquist decision), not for
+  Stage 4. "Its own Malmquist correction" above applies only if Stage 4B builds one.
+- **The primary statistic is one amplitude per source.** Fit each source's ζ₁ with the Stage 11
+  template at fixed shape, giving one amplitude A_k with its error. Sources are compared through
+  A_k, not curve against curve: a curve per source spreads too few objects over too many bins.
+  - ζ₁(r) curves only for **SDSS FP, 6dF FP and TF**.
+  - **SNIa** (945 groups, 554 at cz < 10,000) and **SBF** (235) are amplitude-only, or counts where
+    even the amplitude is unconstrained.
+- **Trim the combinatorics.** Two density fields × sources × Malmquist on/off × per-source mocks
+  is more than this test needs. Run: each source with the density field that covers it (above),
+  Malmquist on/off only if Stage 4B builds a correction, and per-source mocks only for the sources
+  that get a curve.
+- **The two CF4 redshift questions from Stage 3 are optional**, not part of Done when. Stage 3's
+  Check 2 is to be closed on the Stage 12 radial-offset injection instead.
+
 **What a problematic source looks like:**
 
 - A zero-point offset shows up first in the Stage 1 addendum's median-Vpec(cz) drift. In ζ it
@@ -1260,19 +1615,25 @@ trusted. The advisor's suspect is 6dFGS.
 **Done when:** every source with enough objects has a ζ₁ curve with bootstrap bars, both
 comparisons are plotted, and each source (6dF above all) is labelled *consistent*, *inconsistent,
 explained* or *inconsistent, dropped*. That verdict is written into the advisor notes. The final
-significance of any disagreement uses the per-source mocks of Stage 9.
+significance of any disagreement uses the per-source mocks of Stage 9. **[2026-11-10]**
+Superseded in part: every source has an amplitude A_k with its error, and only SDSS FP, 6dF FP and
+TF need a ζ₁ curve. The two Stage 3 redshift questions are not required.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 8B of docs/real_data_roadmap.md (CF4 individuals, source by source).
-Read CLAUDE.md, docs/advisor_notes.md and that stage first, and remind me what the Stage 1
-addendum found per source (counts, sky coverage, median-Vpec drift). Using only library
-functions, build notebooks/15_cf4_sources.ipynb: zeta_1 per source with its own Malmquist
-correction and bootstrap, each paired with a density field that covers it (6dF with 2MASS only).
+Read CLAUDE.md, docs/advisor_notes.md and that stage first, including the [2026-11-10]
+amendments, and remind me what the Stage 1 addendum found per source (counts, sky coverage,
+median-Vpec drift) and what Stage 4B decided about a Malmquist correction. Using only library
+functions, build notebooks/17_cf4_sources.ipynb: for each source, one template amplitude A_k
+(the Stage 11 template at fixed shape) with its bootstrap error, each paired with a density
+field that covers it (6dF with 2MASS only); zeta_1(r) curves only for SDSS FP, 6dF FP and TF;
+SNIa and SBF as amplitudes or counts. Apply a Malmquist correction only if Stage 4B built one.
 Plot individuals vs groups and source vs source as ratios with bands, comparing on the same sky
 region where sources overlap. Tell me plainly whether 6dF agrees with the others, and how sure we
-can be before the Stage 9 mocks.
+can be before the Stage 9 mocks. The two Stage 3 redshift questions are optional; ask before
+spending time on them.
 ```
 
 ---
@@ -1281,7 +1642,8 @@ can be before the Stage 9 mocks.
 
 <!-- roadmap
 missions: |
-  [ ] Mock recipe agreed: observers, tracer matching, velocity sampling, errors
+  [ ] Mock recipe agreed: observers, tracer matching, velocity sampling, errors, and the full-depth strategy (how many effectively independent observers)
+  [ ] Tracers abundance-matched to $\bar n_T(s)$ per distance; each mock builds its randoms from its own n(s) by the Stage 4 procedure
   [ ] One mock's sky map and n(s) checked against the data
   [ ] All mocks run, with M-like tracers and per-source velocity samples
   [ ] Nusser Fig. 2 top panel: data with bootstrap bars, mock mean and 1σ band
@@ -1312,6 +1674,31 @@ is compared against.
 - **[2026-11-04]** Howlett's 2,048 selection-matched SDSS mocks (Stage 4) are an external test of
   the SDSS FP selection and correction, alongside these mocks.
 
+**[2026-11-10] Amendments.**
+
+- **"27 independent spheres" holds only for the cz < 10,000 variant.** At full depth the reach is
+  about 305 + 64 ≈ 370 h⁻¹ Mpc, so only a handful of independent SDSS-shaped cones fit in the
+  1000 h⁻¹ Mpc box. **Decision for you and Adi: the full-depth mock strategy.** Options:
+  - (a) a shallower primary cut (for example cz < 15,000), so that enough mocks fit;
+  - (b) overlapping or rotated observers, with an honest count of the effectively independent ones;
+  - (c) Howlett's 2,048 SDSS PV mocks (10.6 GB, not downloaded; Stage 4B has the curl line) for the
+    T × SDSS-FP arm. To check first: whether they carry a full galaxy field usable as a Tempel-like
+    density tracer;
+  - (d) a larger simulation.
+
+  Recommendation: decide together with the weights (Stage 5), since inverse-variance weights lower
+  the effective depth. Check (c) first, because it costs only a download and would settle the T ×
+  SDSS-FP arm; fall back on (b) with the independent count measured from the scatter across
+  observers.
+- **Abundance matching is per distance.** Matching n̄_T(s) with a mass threshold already implies a
+  threshold, and so a bias, that changes with s (Stage 7).
+- **Randoms per mock.** Each mock builds its randoms from its own n(s) with the Stage 4 function,
+  so the radial-integral-constraint suppression is in the templates and the covariance.
+- **The mocks carry the velocity errors** and give the full covariance, signal × noise cross terms
+  included (Stage 10). The bootstrap is not added on top.
+- **Malmquist in the mocks** follows Stage 4B: the per-source selection is always applied; a
+  correction is applied only if Stage 4B builds one.
+
 **Done when:** you have Nusser's Fig. 2 top panel: data points with bootstrap bars, mock mean in
 redshift and real space, and the mock 1σ band.
 
@@ -1319,14 +1706,17 @@ redshift and real space, and the mock 1σ band.
 
 ```text
 Start Stage 9 of docs/real_data_roadmap.md (MDPL2 mock observers).
-Read CLAUDE.md, docs/architecture.md and that stage first, plus the docstrings of
-src/dvcorr/redshift_space.py and "Imports from old repo/masks.py". First propose the mock
-recipe (observer placement and independence, how tracers are matched to nbar_T(s) and b_T, CF4-like
-velocity sampling, velocity errors) with the numbers you would use, and wait for my OK.
-Implement in src/dvcorr/mocks/ with its own seeds. Before running all mocks, show me one
-mock's sky map and n(s) against the data. Ask before any long run. Final product: Nusser
-Fig. 2 top panel (data + bootstrap bars, mock mean in z- and real space, mock 1-sigma band),
-and the Fig. 4 analogue via velocity_frame_comparison.
+Read CLAUDE.md, docs/architecture.md and that stage first, including the [2026-11-10]
+amendments, plus the docstrings of src/dvcorr/redshift_space.py and
+"Imports from old repo/masks.py". First propose the mock recipe with the numbers you would use:
+observer placement, and for the full-depth sample how many effectively independent observers
+fit (options a-d in the stage); how tracers are abundance-matched to nbar_T(s) per distance and
+to b_T; CF4-like velocity sampling; velocity errors, which the mocks carry. Wait for my OK.
+Implement in src/dvcorr/mocks/ with its own seeds. Each mock builds its randoms with the Stage 4
+function on its own n(s). Before running all mocks, show me one mock's sky map and n(s) against
+the data. Ask before any long run. Final product: Nusser Fig. 2 top panel (data + bootstrap
+bars, mock mean in z- and real space, mock 1-sigma band), and the Fig. 4 analogue via
+velocity_frame_comparison.
 ```
 
 ---
@@ -1335,8 +1725,9 @@ and the Fig. 4 analogue via velocity_frame_comparison.
 
 <!-- roadmap
 missions: |
-  [ ] Total covariance (mocks + bootstrap) with the Hartlap correction
+  [ ] Covariance from the mocks carrying the velocity errors (one accounting), Hartlap factor stated; bootstrap as a cross-check
   [ ] χ² against zero and against the mock mean for $\zeta^V$ and $\zeta^M$, in σ
+  [ ] Jackknife over sky patches as a secondary, internal error check
 -->
 
 **What this stage is for.** Answer two yes/no questions with numbers. Is the measured dipole
@@ -1347,16 +1738,44 @@ Total covariance = mock covariance + bootstrap covariance. Compute χ² against 
 and 34.9 for 9 points, 4.35σ and 4σ) and χ² against the mock mean. Covariance from 27 mocks with 9
 bins is noisy, so apply the Hartlap correction and state it.
 
+**[2026-11-10] One accounting of the velocity noise.** This supersedes "total covariance = mock
+covariance + bootstrap covariance". Stage 9 already puts the velocity errors into the mocks, so
+adding the bootstrap covariance on top counts the velocity noise twice.
+
+- **The covariance is the mock covariance, with the errors in the mocks.** That also captures the
+  signal × noise cross terms. The bootstrap gives the display bars and a cross-check: (mock
+  covariance with errors) − (mock covariance without errors) ≈ bootstrap covariance.
+- **Hartlap factor (N − p − 2)/(N − 1), stated.** With 27 mocks it is 0.62 for 9 bins and 0.38 for
+  the 15 default shells. With fewer independent mocks at full depth (Stage 9) it gets worse, which
+  is one more reason to keep the data vector short.
+- **The fitted data vector is r > 15 h⁻¹ Mpc.** On the default ladder that is 4 shells: [16, 22.6),
+  [22.6, 32), [32, 45.3), [45.3, 64]. On Nusser's linear binning it is 7.
+- **Shells below about 3 h⁻¹ Mpc are plotted (rule 10) but stay out of every covariance and fit.**
+  A group's redshift-space position is smeared by ~3 h⁻¹ Mpc along the line of sight per 300 km/s.
+  On the default ladder the χ² against zero therefore starts at the [2.83, 4) shell, which leaves 9
+  shells. On Nusser's binning his 9 points are kept for the direct comparison with his numbers,
+  noting that his first bin [0, 7) includes the smeared scales.
+- **Jackknife over sky patches** as a secondary, internal error check (the README promises it). It
+  carries the data's own cosmic variance and noise, and must agree with the mock errors in order of
+  magnitude; a large disagreement points at the mocks.
+
 **Done when:** both χ² values and their significances are reported for ζ^V and ζ^M.
+**[2026-11-10]** With the covariance from the mocks only, the Hartlap factor stated, and the
+jackknife errors shown next to the mock errors.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 10 of docs/real_data_roadmap.md (significance, Nusser eq. 34).
-Read CLAUDE.md and that stage first. Build the total covariance (mocks + bootstrap) with the
-Hartlap correction, compute chi^2 against zero and against the mock mean for zeta^V and zeta^M
-on Nusser's binning, and convert both to sigma. Show the correlation matrix. Put the numbers next
-to Nusser's (38.7 / 34.9; 14.97 / 11.13) and explain what any difference means.
+Read CLAUDE.md and that stage first, including the [2026-11-10] note on one accounting of the
+velocity noise. Build the covariance from the mocks that carry the velocity errors (do not add
+the bootstrap covariance on top), apply the Hartlap correction and state its factor, and check
+that (mock covariance with errors) - (without errors) is close to the bootstrap covariance.
+Leave every shell below about 3 h^-1 Mpc out of the covariance. Compute chi^2 against zero and
+against the mock mean for zeta^V and zeta^M, on Nusser's binning and on the default ladder, and
+convert both to sigma. Show the correlation matrix. Add a jackknife over sky patches as an
+internal check. Put the numbers next to Nusser's (38.7 / 34.9; 14.97 / 11.13) and explain what
+any difference means.
 ```
 
 ---
@@ -1366,7 +1785,9 @@ to Nusser's (38.7 / 34.9; 14.97 / 11.13) and explain what any difference means.
 <!-- roadmap
 missions: |
   [ ] The fit recovers fσ8 ≈ 0.43 on the mocks
+  [ ] Cut, weights, binning, fit range and covariance frozen on mocks before the data fit is looked at
   [ ] fσ8 and β with 1σ errors from the data (the Fig. 3 analogue)
+  [ ] fσ8($z_{\rm eff}$) quoted and set against the prior-work values
 -->
 
 **What this stage is for.** Turn the dipole amplitude into a cosmological number, fσ8 (and
@@ -1376,20 +1797,45 @@ test that the fit recovers the known answer on the mocks themselves.
 
 Model: ζ = fσ8·σ8g·ξ¹_uδ + (fσ8)²·ξ¹_uw, with templates from the mocks. Minimize
 −2lnP = χ² + ln det C(fσ8), using only r > 15. Then β = fσ8/σ8g. *Sanity:* MDPL2's own fσ8 ≈ 0.43,
-Planck ≈ 0.43, and Nusser found 0.40 ± 0.08 (ζ^V).
+Planck ≈ 0.43, and Nusser found 0.40 ± 0.08 (ζ^V). **[2026-11-10]** Also the values on the same
+velocities in "Prior work on the same data, and what is new here": 0.33–0.41 from the SDSS PV
+analyses at z_eff = 0.073, and 0.45 ± 0.055 from DESI DR1 at z = 0.07. Expect a consistency
+measurement, not a tighter one.
+
+**[2026-11-10] Amendments.**
+
+- **Fixed covariance as primary.** This supersedes the ln det C(fσ8) form above as the primary
+  fit: use a covariance fixed at the fiducial model, and minimize χ² alone. The ln det C(fσ8) form
+  is a variant only if the number of mocks is much larger than the number of bins, because with few
+  mocks the fσ8-dependence of C is noise.
+- **Fitted vector:** r > 15 h⁻¹ Mpc, 4 shells on the default ladder and 7 on Nusser's binning
+  (Stage 10).
+- **Freeze before fitting.** The cut, weights, binning, fit range and covariance are fixed on the
+  mocks before the data fit is looked at. The mock-recovery test is run with exactly the frozen
+  choices.
+- **Effective redshift.** Quote fσ8(z_eff) of the weighted sample: about 0.07 at full depth, about
+  0.02 for cz < 10,000. The mocks are a z = 0 snapshot, and ΛCDM fσ8 differs by a few per cent
+  between the two (≈ 0.43 at z = 0 per this roadmap, 0.448 at z = 0.073 per Lai et al. 2023), so
+  the mock-recovery target and the data comparison are each stated at their own redshift.
 
 **Done when:** the fit recovers fσ8 ≈ 0.43 on the mocks, and the data curve gives fσ8 and β with
-1σ errors. That is Nusser's Fig. 3.
+1σ errors. That is Nusser's Fig. 3. **[2026-11-10]** The choices were frozen before the data fit,
+and the data value is quoted as fσ8(z_eff) next to Nusser's and the prior-work values.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 11 of docs/real_data_roadmap.md (growth rate, Nusser eqs. 35-36 and Fig. 3).
 Read CLAUDE.md, the relevant pages of literature/1703.05324v2 (grep the .txt for "(35)"),
-and that stage first. Implement the -2lnP fit with an fsigma8-dependent covariance,
-r > 15 only. First run it on each mock and show me the distribution of recovered fsigma8
-(it must centre on MDPL2's value); only then fit the data. Produce the Fig. 3 analogue
-and beta = fsigma8/sigma8g with the Stage 7 sigma8g.
+and that stage first, including the [2026-11-10] amendments and the section "Prior work on
+the same data, and what is new here". Implement the fit with a covariance fixed at the
+fiducial model (the fsigma8-dependent ln det C form only as a variant, and only if there are
+many more mocks than bins), r > 15 only. Write down the frozen choices (cut, weights,
+binning, fit range, covariance) before any data fit. First run it on each mock and show me
+the distribution of recovered fsigma8 (it must centre on MDPL2's value at z = 0); only then
+fit the data. Produce the Fig. 3 analogue and beta = fsigma8/sigma8g with the Stage 7
+effective sigma8g. Quote fsigma8(z_eff) and put it next to Nusser's 0.40 +- 0.08 and the
+prior-work values (after checking each against its PDF).
 ```
 
 ---
@@ -1400,7 +1846,7 @@ and beta = fsigma8/sigma8g with the Stage 7 sigma8g.
 missions: |
   [ ] Every variant in the list run through the same pipeline
   [ ] Summary table and ratio-to-primary figure with both bands
-  [ ] Every shift larger than 1σ explained
+  [ ] Every variant judged against the mock scatter of (variant − primary); every outlier explained
 -->
 
 **What this stage is for.** Try to break the result. Change every choice that could reasonably
@@ -1426,19 +1872,41 @@ CF4-wide average, since the offset depends on the sample. That is close to the s
 as a ratio against the primary. If it is well inside the band, close the Check 2 mission of
 Stage 3.
 
+**[2026-11-10] Amendments.**
+
+- **One general radial-offset injection.** The CF4 redshift-offset injection above is folded into
+  a single δu(cz) injection, run at two sizes:
+  1. the CF4 − Tempel offset of the T velocity sample (above), which closes Stage 3's Check 2;
+  2. a **per-source zero-point shift** of ± a few hundredths of a mag (the value goes in config,
+     rule 4). Stage 1's own limits allow 0.01–0.03 mag per source, and
+     (ln10/5)·0.02 mag·25,000 km/s ≈ 230 km/s of coherent radial velocity, far more than the
+     14 km/s redshift offset.
+- **More variants:** the n(s) smoothing scale of the randoms (Stage 4); the weighting scheme (the
+  w = 1, cz < 10,000 Nusser-like variant against the primary weights); Malmquist on against off
+  only if Stage 4B built a correction.
+- **How a variant is judged.** With about 15 variants, several will move by more than 1σ by chance.
+  Judge each variant by the scatter of the *difference* (variant − primary) across the mocks, not by
+  the primary's error bar. Variants that share most of the data with the primary have a much
+  smaller difference scatter than the primary's error, so a "small" shift can still be
+  significant, and the reverse.
+
 **Done when:** a table of all variants exists, with each one either consistent with the primary
-or explained.
+or explained. **[2026-11-10]** "Consistent" is measured against the mock scatter of the
+difference.
 
 **Prompt to start it:**
 
 ```text
 Start Stage 12 of docs/real_data_roadmap.md (robustness and null suite).
-Read CLAUDE.md, the docstring of src/dvcorr/pipeline/robustness.py and that stage first.
-Run each variant in the roadmap's list through the same library pipeline (no forks), each
-with its own seed where random. Produce one summary table and one ratio-to-primary figure
-with the bootstrap and mock bands. For every variant that moves the result by more than 1 sigma,
-propose a physical explanation before I accept it. Ask me before the LG-frame run, because it
-touches the conventions.
+Read CLAUDE.md, the docstring of src/dvcorr/pipeline/robustness.py and that stage first,
+including the [2026-11-10] amendments. Run each variant in the roadmap's list through the same
+library pipeline (no forks), each with its own seed where random, on the data and on every
+mock. Include the general radial-offset injection (the T sample's CF4 - Tempel offset, and a
+per-source zero-point shift with its size in config). Produce one summary table and one
+ratio-to-primary figure with the bootstrap and mock bands, and judge each variant by the mock
+scatter of (variant - primary), not by the primary's error bar. For every variant outside that
+scatter, propose a physical explanation before I accept it. Ask me before the LG-frame run,
+because it touches the conventions.
 ```
 
 ---
@@ -1455,6 +1923,8 @@ missions: |
 the radial velocities with a Wiener filter, and repeat the dipole with 3D velocities (Fig. 2
 bottom, Figs. 5–7). This is a project in its own right. Decide with Adi whether it is part of
 "full reproduction."
+
+**[2026-11-10]** Out of scope unless Adi asks for it. Nothing in Stages 1–12 depends on it.
 
 **Prompt to start it:**
 
@@ -1474,7 +1944,7 @@ and wait for my decision before writing code.
 | --- | --- | --- |
 | Fig. 1 theory | `intuition/nusser_dipole_real_and_redshift_space.ipynb` | done |
 | Fig. 2 top (data + mocks) | Stages 6, 8, 9 (M × CF4 groups is the like-for-like version) | to do |
-| — (advisor, 2026-10-14) CF4 source consistency | Stage 8B | to do |
+| — (advisor, 2026-10-14) CF4 source consistency | Stage 8B (**[2026-11-10]** after Stage 4B) | to do |
 | χ² null / ΛCDM | Stage 10 | to do |
 | Fig. 3 fσ8, β | Stage 11 | to do |
 | Fig. 4 v–δ in mocks | `velocity_frame_comparison` on Stage 9 mocks | machinery done |
@@ -1494,6 +1964,11 @@ and wait for my decision before writing code.
   mangle mask, the VAGC window file, and the Howlett catalog, randoms and mocks.
 - Docs: a one-line entry in `docs/architecture.md` per new file. The "n̄ is the box mean"
   contract gains its sky counterpart (n̄V_b → α_R × random count).
+- **[2026-11-10]** New notebooks are numbered 15 (Stage 5), 16 (Stage 6) and 17 (Stage 8B), since
+  13 and 14 are taken. Stage 4B's S_k (and a Malmquist correction, if one is built) go in
+  `src/dvcorr/selection/`. Config gains the per-center weight parameters (Stage 5), the n(s)
+  smoothing scale (Stage 4) and the zero-point shift size (Stage 12). The PDFs of the prior-work
+  papers go in `literature/` with `.txt` twins.
 
 ## Verification (per stage)
 
@@ -1503,5 +1978,11 @@ and wait for my decision before writing code.
 - Stage 11's mock-recovery test (fσ8 ≈ 0.43 on mocks) passes before the data fit is quoted.
 - **[2026-11-04]** The double-correction audit (Stage 4) is written down before any S_k is designed.
 - **[2026-10-14]** The MDPL2 Malmquist test (Stage 4) passes before any corrected real velocity is
-  plotted.
+  plotted. **[2026-11-10]** It is Stage 4B's now, and it first decides whether a correction is built
+  at all.
+- **[2026-11-10]** The cut, weights, binning, fit range and covariance are frozen on mocks, and
+  written down, before the data fσ8 is looked at.
+- **[2026-11-10]** The covariance counts the velocity noise once (mocks with errors); the bootstrap
+  is a cross-check.
+- **[2026-11-10]** Every prior-work number is checked against its PDF before it is quoted.
 - Every edited notebook is re-executed headlessly (rule 11).
