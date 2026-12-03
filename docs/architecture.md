@@ -171,6 +171,12 @@ multipoles relate to the pipeline's by `conventions.nusser_multipole_sign`.
   χ(`Vcmb`/c), s_M via Tempel's additive CMB correction; the CMB-apex dipole fits.
 - `coordinate_checks.py` **[done]** — Stage 3's Checks 0–3 on those positions (apex fits,
   `dc` rebuilt, pgc-match residual trends) and their figures. Only notebook 14 imports it.
+- `estimator_choices.py` **[done]** — MDPL2 tests of the three choices put to Adi before
+  Stage 5 (center weights, per-center vs ratio-of-sums normalization, depth cuts):
+  CF4-like centers per sky region with 20% distance noise, one cached estimator pass per
+  observer (plus selected-sky data and random passes), every option scored as a
+  recombination (`weighted_stack`, `masked_stack`) by its fitted-amplitude error and bias,
+  and the figures. Only notebook 18 imports it.
 - `vpwf_error_figures.py` **[done]** — notebook 13's figures of the `Vpwf` log₁₀ error, drawn
   from `real_catalog_audit`'s tables in a publication style (Okabe–Ito, lettered panels)
   that deliberately departs from the project's audit figures; computes nothing.
@@ -180,10 +186,14 @@ multipoles relate to the pipeline's by `conventions.nusser_multipole_sign`.
 Reserved for CF4-like angular/radial masks, the selection function φ(r), random catalogs.
 Port target: the old repo's `masks.py`.
 
-### `src/dvcorr/mocks/` **[empty]**
+### `src/dvcorr/mocks/` — MDPL2 mock observers (Stage 9 grows here)
 
-Reserved for MDPL2 mock observers, halo selection, mock covariance. Port target: the old
-repo's `overdensity.py` (periodic KDTree overdensity), `data_loader.py`.
+- `observers.py` **[done]** — mock-survey geometry in a periodic box: `observer_lattice`,
+  `periodic_carve` (minimum image about any observer), equal-area sky regions of whole
+  HEALPix pixels, checked edge-connected (`SkyRegions`, `sky_region_index`), radially
+  matched draws, radial thinning and its randoms, the expected-count quadrature
+  (`selected_shell_volume` / `selected_volume`), and `shell_completeness`. Still to come: halo selection matched to
+  n̄_T(s), mock covariance (old repo's `overdensity.py`, `data_loader.py`).
 
 ### `scripts/` — thin, headless, reproducible drivers (`python -m scripts.<name>`)
 
@@ -232,6 +242,10 @@ none contain algorithmic content (see Cross-cutting contracts below).
   and Ωm, the apex fit and the additive/exact forms, the three position builders (h, `fV`/`D`
   ignored, z ≤ 0 flagged, CMB-frame guard), the `dc` rebuild; and (skipped without `data/`)
   the Stage 3 numbers on the real files.
+- `test_estimator_choices.py` **[done]** — the recombination equals `normalize_stacked_dipole`
+  at w = 1 and true u, noise averages away, the infall sign gate under noise, weights and both
+  selected-sky normalizations, their uniform-limit reduction, and the mock geometry
+  (periodic carve across a face, equal-area regions, matched draws, thinning against randoms).
 - `test_robustness.py` **[done]** — `dvcorr.pipeline.robustness`: the `restack` ==
   `normalize_stacked_dipole` contract, the subset-size divisor, ladder unbiasedness, the
   bootstrap/SEM agreement in the well-behaved regime, symmetric (|·|) trimming, an injected
@@ -294,6 +308,10 @@ none contain algorithmic content (see Cross-cutting contracts below).
 - `14_redshift_space_positions.ipynb` **[done]** — Stage 3: thin consumer of
   `pipeline.sky_positions` / `pipeline.coordinate_checks`; χ(z), Checks 0–3, the positioned
   samples on one h⁻¹ Mpc axis, the verdict. No script twin; executed, outputs kept.
+
+- `18_estimator_choices_mdpl2.ipynb` **[done]** — thin consumer of `pipeline.estimator_choices`:
+  decisions 1–3 of `docs/draft_message_adi_decisions.md` measured on 48 paired MDPL2 mocks
+  (8 observers × 6 sky regions), ending in the weights × depth table. No script twin.
 
 ### `intuition/` — pedagogical parameter scans; nothing imports from here
 
@@ -515,7 +533,8 @@ pipelines, and no two collide: `seed` = 42 (candidate centers), `shuffle_seed` =
 `ComparisonRunConfig.axis_null_seed` = 44, `RedshiftSpaceRunConfig.redshift_shuffle_seed`
 = 45, `RunConfig.gaussian_null_seed` = 46,
 `ComparisonRunConfig.velocity_gaussian_null_seed` = 47,
-`RedshiftSpaceRunConfig.redshift_gaussian_null_seed` = 48. This is a contract rather than
+`RedshiftSpaceRunConfig.redshift_gaussian_null_seed` = 48, and the estimator-choice study's
+`EstimatorChoicesConfig` streams 51–54 (centers, noise, thinning, randoms). This is a contract rather than
 a per-file detail because the configs inherit across modules and a collision would not
 raise — it would quietly correlate two curves the figures present as independent nulls.
 Pinned by `tests/test_velocity_centered_dipole.py::test_every_null_in_the_three_pipelines_gets_its_own_seed`;

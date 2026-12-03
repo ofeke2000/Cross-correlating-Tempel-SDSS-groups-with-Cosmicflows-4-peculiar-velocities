@@ -539,17 +539,17 @@ explain any difference. Ask me before choosing the primary richness cut.
 ## Stage 3: Put both catalogs in the same redshift-space coordinate system  → `notebooks/14_redshift_space_positions.ipynb`
 
 <!-- roadmap
-current: true
 missions: |
   [x] Tempel's cosmology (`H0_TEMPEL`, `Om0_TEMPEL`) in `config/cosmology.py`; `H0_CF4` is already there
   [x] $s_T$, $s_V$ and $s_M$ in h⁻¹ Mpc from one χ(z) in Tempel's Ωm; `dc` converted with Tempel's h = 0.678
   [x] Check 0: Tempel and CF4 use the same CMB apex (dipole fits to `zcmb − zobs` and `Vcmb − Vhel`)
   [x] Check 1: `dc` rebuilt as the mean member χ(`zcmb`), agreeing to rounding except for the 752 incomplete groups
-  [ ] Check 2: pgc matches show no trend with cz or with the cosine to the CMB apex, at group and galaxy level
+  [x] Check 2: pgc matches show no trend with cz or with the cosine to the CMB apex, at group and galaxy level
       (frame passes, its apex structure fully explained; CF4's `Vhel` offset from Tempel grows with cz
-      and depends on the sample, cause not identified)
+      and depends on the sample, cause not identified; closed 2026-12-01 as known and small against
+      the error, the Stage 12 injection confirms)
   [x] Check 3: 2MRS converted to the CMB frame with Tempel's additive formula and checked against Tempel and CF4
-  [ ] Frame decision written down (CMB primary, LG as a Stage 12 run)
+  [x] Frame decision written down (CMB primary, LG as a Stage 12 run)
 plots:
   - file: stage03_cmb_apex_by_cz.png
     caption: "Check 0: the CMB-correction dipole refitted per cz bin"
@@ -662,6 +662,12 @@ checked against `SDSS_Tempel.csv`.
   methodological note says CMB. Nusser deliberately used **LG**-frame redshifts (§4.3).
   Recommendation: CMB as primary, with LG as a Stage 12 robustness run. Changing the primary frame
   means editing `conventions.py`, so discuss it before anyone touches it.
+  - **[2026-12-01] Decided: CMB is the primary frame; LG is a Stage 12 robustness run.** Reasons:
+    `conventions.REFERENCE_FRAME` and the methodological note both say CMB, and Checks 0–3 put all
+    three catalogs in one CMB system to rounding, using the published CMB-frame redshifts as they
+    are. Nusser's LG choice is reproduced as a variant, not adopted: LG redshifts would mean
+    rebuilding every position from heliocentric values with a second apex. `conventions.py` is
+    unchanged. If Adi wants LG as primary, that reopens this decision (rule 1).
 
 - **[2026-10-14] 2MASS positions:** build s_M with the *same* χ(z) and frame. The 2MRS velocities
   are **heliocentric only** (Stage 1 addendum).
@@ -714,6 +720,12 @@ Tempel, CF4 and 2MRS share one system (CMB frame, h⁻¹ Mpc, χ(z) at Ωm = 0.3
     zero point can do, since Stage 1's own limits allow 0.01–0.03 mag, and
     (ln10/5)·0.02 mag·25,000 km/s ≈ 230 km/s of coherent radial velocity. Finding the cause becomes
     optional (Stage 8B). The mission is not ticked here.
+  - **[2026-12-01] Closed by decision, without finding the cause.** The offset (−2.5 to −14 km/s for
+    the T velocity sample, notebook 14 §5) is small compared with the velocity error, and its
+    position effect is bounded at ≤ 0.11 h⁻¹ Mpc, 4–5× below the inner bin. It is recorded as a
+    known, unexplained CF4 − Tempel `Vhel` offset that depends on the sample. The Stage 12
+    radial-offset injection stays as its quantitative confirmation: if the injected δu(cz) moves ζ₁
+    or ξ_Tu,1 outside the band, Check 2 is reopened.
 - **Check 3 passes:** 2MRS agrees with Tempel to rounding (≤ 0.01 h⁻¹ Mpc, no trend).
   - **[2026-11-02] 2MRS × CF4, corrected reading.** s_M − s_V stays within ±0.03 h⁻¹ Mpc apart from
     the deep bins. Its two trends are not the Check 2 offset, which would have the opposite sign
@@ -805,6 +817,7 @@ change, stop and ask.
 ## Stage 4: Selection function and randoms  → `src/dvcorr/selection/` (currently empty)
 
 <!-- roadmap
+current: true
 missions: |
   [ ] Double-correction audit: what each CF4 source's DM already contains, written down before any $S_k$
   [ ] Mangle mask cut to Tempel's cap and rasterized at nside ≥ 512; area difference from the galaxy-pixel estimate explained
@@ -1058,7 +1071,7 @@ each CF4 velocity sample.
 
 <!-- roadmap
 missions: |
-  [ ] Double-correction audit: what each CF4 source's DM already contains, written down before any $S_k$
+  [x] Double-correction audit: what each CF4 source's DM already contains, written down before any $S_k$
   [ ] A selection function $S_k$ for every velocity sample (CF4 groups; each Phase B source)
   [ ] MDPL2 test: true against biased $u$, objects at redshift positions, injected scatter matching eDM per source; the shift in $\zeta_1$ against its error bar
   [ ] Recommendation brought to Adi: a correction only if the shift is not small
@@ -1600,7 +1613,8 @@ trusted. The advisor's suspect is 6dFGS.
   Malmquist on/off only if Stage 4B builds a correction, and per-source mocks only for the sources
   that get a curve.
 - **The two CF4 redshift questions from Stage 3 are optional**, not part of Done when. Stage 3's
-  Check 2 is to be closed on the Stage 12 radial-offset injection instead.
+  Check 2 is to be closed on the Stage 12 radial-offset injection instead. **[2026-12-01]** Closed
+  by decision; the Stage 12 injection confirms it.
 
 **What a problematic source looks like:**
 
@@ -1870,13 +1884,15 @@ the z = 0.1 edge. Shift u by the CF4 − Tempel offset **of the T velocity sampl
 CF4-wide average, since the offset depends on the sample. That is close to the singleton curve
 (notebook 14 §5): −2.5 km/s at cz 11,000 to −14 km/s at 28,500. Report the shift in ζ₁ and ξ_Tu,1
 as a ratio against the primary. If it is well inside the band, close the Check 2 mission of
-Stage 3.
+Stage 3. **[2026-12-01]** Check 2 is already closed by decision; this injection confirms it, and a
+shift outside the band reopens it.
 
 **[2026-11-10] Amendments.**
 
 - **One general radial-offset injection.** The CF4 redshift-offset injection above is folded into
   a single δu(cz) injection, run at two sizes:
-  1. the CF4 − Tempel offset of the T velocity sample (above), which closes Stage 3's Check 2;
+  1. the CF4 − Tempel offset of the T velocity sample (above), which confirms the closure of
+     Stage 3's Check 2 (closed by decision 2026-12-01);
   2. a **per-source zero-point shift** of ± a few hundredths of a mag (the value goes in config,
      rule 4). Stage 1's own limits allow 0.01–0.03 mag per source, and
      (ln10/5)·0.02 mag·25,000 km/s ≈ 230 km/s of coherent radial velocity, far more than the

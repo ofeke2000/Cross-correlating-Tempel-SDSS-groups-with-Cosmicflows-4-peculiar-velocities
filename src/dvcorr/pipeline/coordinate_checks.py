@@ -19,7 +19,8 @@ the audit notebooks import `real_catalog_audit`.
   groups; residuals at galaxy level (Tempel's own galaxy redshift) and group
   level (s_T from `dc` against s_V). `with_apex_difference` takes the Check 0
   apex difference out of `d_frame`; `residual_by_richness_and_membership`
-  splits CF4's `Vhel` offset by sample.
+  splits CF4's `Vhel` offset by sample, and
+  `make_heliocentric_offset_figure` draws it.
 - **Check 3** (`twomrs_tempel_matches`, `twomrs_cf4_matches`): s_M against
   both.
 
@@ -80,6 +81,8 @@ _BAND_ALPHA = 0.2
 _HIST_LINE_WIDTH = 1.6
 _PANEL_WIDTH = 5.2
 _PANEL_HEIGHT = 3.6
+_SCATTER_SIZE = 2.0
+_SCATTER_ALPHA = 0.25
 
 #: 1.4826: MAD -> sigma for a Gaussian (1 / Phi^-1(3/4)).
 _MAD_TO_SIGMA = 1.4826
@@ -433,7 +436,9 @@ def tempel_cf4_matches(
     -------
     pandas.DataFrame
         One row per match: `pgc`, `IDg`, `Ng`, `cz` (Tempel c zcmb, km/s),
-        `glon`, `glat` (deg) and `cos_apex` (Tempel direction), and the residuals
+        `glon`, `glat` (deg) and `cos_apex` (Tempel direction), the two
+        heliocentric velocities themselves, `cz_hel` (Tempel c zobs) and
+        `Vhel` (CF4) (km/s), and the residuals
         `d_cz_hel` = Vhel - c zobs, `d_cz_cmb` = Vcmb - c zcmb,
         `d_frame` = (Vcmb - Vhel) - c (zcmb - zobs) (km/s);
         `d_s_galaxy` = s_V - chi(zcmb), `d_s_group` = s_V - s_T (h^-1 Mpc).
@@ -465,6 +470,8 @@ def tempel_cf4_matches(
             "glon": j["glon"],
             "glat": j["glat"],
             "cos_apex": j["cos_apex"],
+            "cz_hel": j["cz_hel_T"],
+            "Vhel": j["Vhel"],
             "d_cz_hel": j["Vhel"] - j["cz_hel_T"],
             "d_cz_cmb": j["Vcmb"] - j["cz_cmb_T"],
             "d_frame": (j["Vcmb"] - j["Vhel"]) - (j["cz_cmb_T"] - j["cz_hel_T"]),
@@ -598,7 +605,9 @@ def binned_residual(
     -------
     pandas.DataFrame
         One row per kept bin: `lo`, `hi`, `x_median`, `n`, `median`,
-        `error` (sqrt(pi/2) x robust sigma / sqrt(n)), `robust_sigma`.
+        `error` (sqrt(pi/2) x robust sigma / sqrt(n)), `robust_sigma`, and
+        the plain `mean` with `mean_error` (sample std / sqrt(n)) -- unlike
+        the median, pulled by the tails.
     """
     x = np.asarray(x, dtype=float)
     residual = np.asarray(residual, dtype=float)
@@ -623,6 +632,8 @@ def binned_residual(
                 "median": float(np.median(r)),
                 "error": _MEDIAN_ERROR_FACTOR * sigma / np.sqrt(n),
                 "robust_sigma": sigma,
+                "mean": float(np.mean(r)),
+                "mean_error": float(np.std(r, ddof=1) / np.sqrt(n)),
             }
         )
     return pd.DataFrame.from_records(records)
@@ -977,6 +988,78 @@ def make_residual_trend_figure(
         _finish(bottom, xlabel, f"median {ylabel}", "binned medians ± error")
         if x_name == "cz":
             bottom.set_xlim(left=0.0)
+    fig.tight_layout()
+    return fig
+
+
+def make_heliocentric_offset_figure(
+    matches: pd.DataFrame, config: CoordinateCheckConfig | None = None
+) -> plt.Figure:
+    """Check 2: CF4's heliocentric velocity against Tempel's, galaxy by galaxy.
+
+    Left: the binned median of `d_cz_hel` = CF4 `Vhel` - Tempel c zobs
+    against CMB cz, over every match. Its split by sample (faint Tempel
+    singletons low, 2MRS-bright galaxies high at the same depth) is in
+    `residual_by_richness_and_membership`, not drawn here. Right: the two
+    velocities themselves, c zobs against `Vhel`, with the 1:1 line. At
+    ~10 km/s out of ~30,000 the offset is invisible there; what the panel
+    shows is the scatter from CF4's group averaging around an otherwise
+    exact identity. Third: every match's `d_cz_hel` against cz, with the
+    binned median and mean, so the offset can be read against the scatter;
+    the y-axis holds the central `config.plot_percentile` percent of
+    |`d_cz_hel`|, and the title counts the points beyond it.
+
+    Parameters
+    ----------
+    matches : pandas.DataFrame
+        `tempel_cf4_matches(...)` (columns `cz`, `cz_hel`, `Vhel`,
+        `d_cz_hel`).
+    config : CoordinateCheckConfig, optional
+    """
+    config = config or CoordinateCheckConfig()
+    binned = binned_residual(matches["cz"], matches["d_cz_hel"], np.asarray(config.cz_edges),
+                             config.min_bin_count)
+    fig, (left, right, spread) = plt.subplots(1, 3, figsize=(3 * _PANEL_WIDTH, 1.2 * _PANEL_HEIGHT))
+    _draw_binned(left, binned, _COLOR_SECONDARY)
+    left.axhline(0.0, color=_COLOR_GUIDE, lw=_GUIDE_LINE_WIDTH)
+    left.set_xlim(left=0.0)
+    _finish(left, r"$cz_{\rm cmb}$ [km/s]", r"median $V_{\rm hel}^{\rm CF4} - c\,z_{\rm obs}^{\rm Tempel}$ [km/s]",
+            "CF4 − Tempel heliocentric velocity, binned medians ± error")
+
+    x = matches["Vhel"].to_numpy(float)
+    y = matches["cz_hel"].to_numpy(float)
+    ok = np.isfinite(x) & np.isfinite(y)
+    top = float(max(x[ok].max(), y[ok].max()))
+    right.hexbin(x[ok], y[ok], gridsize=_HEXBIN_GRID, cmap=_HEXBIN_CMAP, bins="log", mincnt=1,
+                 extent=(0.0, top, 0.0, top))
+    right.plot([0.0, top], [0.0, top], color=_COLOR_SECONDARY, lw=_GUIDE_LINE_WIDTH, label="1:1")
+    right.set_xlim(0.0, top)
+    right.set_ylim(0.0, top)
+    right.set_aspect("equal")
+    right.legend(frameon=False, fontsize="small", loc="upper left")
+    _finish(right, r"CF4 $V_{\rm hel}$ [km/s]", r"Tempel $c\,z_{\rm obs}$ [km/s]",
+            f"the same galaxies, n = {int(ok.sum()):,}")
+
+    cz = matches["cz"].to_numpy(float)
+    r = matches["d_cz_hel"].to_numpy(float)
+    ok = np.isfinite(cz) & np.isfinite(r)
+    limit = _symmetric_limit(r, config.plot_percentile)
+    spread.scatter(cz[ok], r[ok], s=_SCATTER_SIZE, alpha=_SCATTER_ALPHA, color=_COLOR_GUIDE, lw=0,
+                   rasterized=True)
+    _draw_binned(spread, binned, _COLOR_SECONDARY,
+                 f"binned median (all: {np.median(r[ok]):.1f} km/s)")
+    spread.errorbar(
+        binned["x_median"], binned["mean"], yerr=binned["mean_error"], color=_COLOR_PRIMARY,
+        lw=_LINE_WIDTH, marker="o", ms=_MARKER_SIZE, capsize=_ERRORBAR_CAPSIZE,
+        label=f"binned mean (all: {np.mean(r[ok]):.1f} km/s)",
+    )
+    spread.axhline(0.0, color=_COLOR_GUIDE, lw=_GUIDE_LINE_WIDTH)
+    spread.set_xlim(left=0.0)
+    spread.set_ylim(-limit, limit)
+    spread.legend(frameon=False, fontsize="small", loc="lower left")
+    outside = int((np.abs(r[ok]) > limit).sum())
+    _finish(spread, r"$cz_{\rm cmb}$ [km/s]", r"$V_{\rm hel}^{\rm CF4} - c\,z_{\rm obs}^{\rm Tempel}$ [km/s]",
+            f"every match ({outside:,} beyond ±{limit:.0f} km/s not shown)")
     fig.tight_layout()
     return fig
 

@@ -1504,6 +1504,22 @@ def test_every_null_in_the_three_pipelines_gets_its_own_seed():
         redshift_cfg.redshift_shuffle_seed,               # redshift run, u-shuffle
         redshift_cfg.redshift_gaussian_null_seed,         # redshift run, gaussian
     ]
+    # The estimator-choice study's four streams (centers, noise, thinning,
+    # randoms) must not reuse any of the above either.
+    from dvcorr.pipeline.estimator_choices import EstimatorChoicesConfig
+
+    from dvcorr.pipeline.robustness import RobustnessRunConfig
+
+    robustness_cfg = RobustnessRunConfig()
+    seeds += [robustness_cfg.subset_seed, robustness_cfg.bootstrap_seed]
+
+    choices_cfg = EstimatorChoicesConfig()
+    seeds += [
+        choices_cfg.center_draw_seed,
+        choices_cfg.noise_seed,
+        choices_cfg.thinning_seed,
+        choices_cfg.random_seed,
+    ]
 
     assert len(set(seeds)) == len(seeds), f"seed collision in the null ladder: {seeds}"
 
