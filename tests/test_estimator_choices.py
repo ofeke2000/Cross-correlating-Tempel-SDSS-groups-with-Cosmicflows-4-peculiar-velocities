@@ -362,3 +362,27 @@ def test_quadrature_expected_count_matches_the_random_catalog_at_the_edges():
     realized = np.array([len(tree.query_ball_point(c, shells[1])) - len(tree.query_ball_point(c, shells[0]))
                          for c in centers])
     np.testing.assert_allclose(realized.sum(), expected[:, 0].sum(), rtol=0.02)
+
+
+def test_shell_weighted_truth_reduces_to_weighted_stack_and_truths_match_modes():
+    from dvcorr.pipeline import estimator_choices as ec
+
+    result, n_bar = _random_run()
+    los = line_of_sight_amplitude(result.per_center_amplitude, result.per_center_u)
+    run = ec.ObserverRun(
+        observer=conventions.OBSERVER_POSITION, shell_edges=_EDGES, n_bar=n_bar,
+        region=np.zeros(result.n_centers, dtype=int), radius=np.ones(result.n_centers),
+        u=result.per_center_u, los_amplitude=los, count=result.per_center_count,
+        shortfall=np.zeros((1, 1), dtype=int), n_dropped_slow=0, masked=None,
+    )
+    rows = np.arange(result.n_centers)
+    w = np.random.default_rng(9).uniform(0.5, 1.5, result.n_centers)
+    shell_w = np.tile(w[:, None], (1, _EDGES.size - 1))
+    a = ec._complete_field_shell_weighted(run, rows, shell_w)
+    b = weighted_stack(los, result.per_center_count, result.per_center_u, w, _EDGES, n_bar)
+    np.testing.assert_allclose(a.dipole, b.dipole, rtol=1e-12)
+    np.testing.assert_allclose(a.monopole, b.monopole, rtol=1e-12)
+
+    assert ec.matching_truth("per center") == ec.LABEL_TRUTH
+    assert ec.matching_truth("per center, E from randoms") == ec.LABEL_TRUTH
+    assert ec.matching_truth("ratio of sums, no random correction") == ec.LABEL_TRUTH_WE

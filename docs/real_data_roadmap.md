@@ -141,9 +141,16 @@ and 10 point back here.
   - So Stage 5's estimator must take weights, and its agreed normalization must say whether it is
     per center (the expected count around each center, which gives very large weights where n̄ is
     small) or a ratio of sums. That choice is tied to the weights.
+  - **[2026-12-14] Decided, superseding the recommendation above:** **w = 1** for every center, and
+    a **single ratio-of-sums normalization** for every estimator normalized by randoms. Depth: no cut
+    plus the cz 0–10,000 / 10,000–20,000 / 20,000–30,000 shells, with the options kept open. On
+    notebook 18's mocks, w = 1 at no cut has σ(A) 0.173 against 0.753 for inverse variance. The
+    numbers and the known cost of the ratio of sums are in
+    [advisor_notes.md](advisor_notes.md), 2026-12-14.
 - **Mocks (Stage 9).** "R ≈ 165 h⁻¹ Mpc → 27 spheres" holds only for the cz < 10,000 variant. At
   full depth the reach is about 305 + 64 ≈ 370 h⁻¹ Mpc, so only a handful of independent
-  SDSS-shaped cones fit in the 1000 h⁻¹ Mpc box. Stage 9 sets out the options.
+  SDSS-shaped cones fit in the 1000 h⁻¹ Mpc box. Stage 9 sets out the options. **[2026-12-14]**
+  With w = 1 and no cut, the full-depth strategy is required, not optional.
 - **Bootstrap expectation (Stage 8).** Nusser's "bootstrap bars smaller than cosmic variance" is a
   statement about a shallow sample. At full depth measurement noise may dominate, and that is not
   by itself a bug.
@@ -772,7 +779,8 @@ Tempel, CF4 and 2MRS share one system (CMB frame, h⁻¹ Mpc, χ(z) at Ωm = 0.3
   the same way.
 - *Stage 5:* drop the velocity centers without a position (above).
 - *Stage 6:* **decision for you and Adi, a depth cut for M.** Recommendation: cz < 10,000 km/s
-  (12,077 centers) as the M primary, with all depths as a variant.
+  (12,077 centers) as the M primary, with all depths as a variant. **[2026-12-14] Decided
+  (Stage 6):** no cut plus the three cz shells, for both fields.
 - *Stage 8B:* find the cause of CF4's sample-dependent `Vhel` offset from the individuals table
   (each galaxy's cz against its SDSS or 2MRS redshift), and test whether the non-dipolar CMB
   correction of the CF4 groups below cz 5,000 (rms 51–76 km/s, i.e. 0.5–0.8 h⁻¹ Mpc) grows with a
@@ -1312,7 +1320,8 @@ and says how many it dropped. A NaN must never reach the shell sums.
 - **Weights.** With no cz cut the estimator must take a weight per velocity center (see "What the
   no-cz-cut decision changes downstream"). The weighting scheme itself is a decision for you and
   Adi, made on mocks. The estimator only has to accept any w_α, with w = 1 reproducing the formula
-  above.
+  above. **[2026-12-14] Decided: w = 1** (notebook 18). The estimator still accepts any w_α, which
+  keeps the weighted variants open for Stage 12.
 - **Per center or ratio of sums.** The formula above normalizes each center by its own expected
   count. Where n̄_T(s) is small (deep centers, near the z = 0.1 edge) that count is small and the
   center gets a very large effective weight. The alternative is a ratio of sums over all centers
@@ -1320,6 +1329,12 @@ and says how many it dropped. A NaN must never reach the shell sums.
   weights. Recommendation: the ratio of sums, because it keeps the weights doing what they say and
   cannot be dominated by a few centers in a thin shell; check on the bridge test that it reduces to
   eq. 24 in the uniform limit. The "written out and agreed" mission covers this choice.
+  **[2026-12-14] Decided: the ratio of sums**, as one normalization for every estimator whose
+  expected count comes from randoms (ζ^M and ξ_Tu use realized counts and are not affected). Known
+  cost: it weights centers by E_α,b. On notebook 18's masked mocks its total std(A) was 0.228,
+  against 0.142 per center, while its own normalization error was the smaller of the two (0.036
+  against 0.042). See [advisor_notes.md](advisor_notes.md), 2026-12-14. The mission stays open until
+  the formula is written out in this stage.
 - **The radial integral constraint (from Stage 4).** Run the bridge test twice: with randoms drawn
   from the mock's own fitted n(s) (the procedure used on data) and with randoms from the known true
   selection. The difference is the suppression of line-of-sight modes, measured.
@@ -1339,10 +1354,11 @@ has measured the radial-integral-constraint suppression.
 Start Stage 5 of docs/real_data_roadmap.md (move the estimator from the box to the sky).
 Read CLAUDE.md, the docstrings of src/dvcorr/estimators/shell_dipole.py and
 src/dvcorr/pipeline/velocity_centered.py, and that stage first, including the [2026-11-10]
-notes and the "What the no-cz-cut decision changes downstream" section. Before coding, write
-out the masked-sky normalization you will implement, with per-center weights w_alpha, both as a
-per-center normalization and as a ratio of sums, and how each reduces to Nusser eq. 24 in the
-full-sky, w = 1 limit; wait for my OK on which one. Then implement it by reusing the existing
+notes and the "What the no-cz-cut decision changes downstream" section, and the 2026-12-14
+entry of docs/advisor_notes.md. Before coding, write out the masked-sky normalization decided
+there: a single ratio of sums over all centers, with per-center weights w_alpha (w = 1 on
+data, but the estimator accepts any w), and how it reduces to Nusser eq. 24 in the full-sky,
+w = 1 limit; wait for my OK. Then implement it by reusing the existing
 per-center shell sums (data pass + random pass), never by editing signs or forking the
 estimator. Add tests: the sky sign gates (zeta_1 > 0, xi_Tu,1 < 0 on a toy infall at real
 Tempel/CF4 positions), the velocity-shuffle null, and the MDPL2 bridge test (masked sky
@@ -1361,7 +1377,7 @@ agent on the finished diff.
 missions: |
   [ ] $\zeta^V$ and $\zeta^M$ with their monopoles for T × CF4 groups, default binning
   [ ] The same for M × CF4 groups
-  [ ] Depth cut for the M velocity centers decided with the advisor
+  [x] Depth cut for the M velocity centers decided with the advisor
   [ ] Nusser's linear 7 h⁻¹ Mpc binning, after confirming its edges
   [ ] Linear-theory overlay; sign, shape and amplitude against theory written down
   [ ] With and without the Malmquist correction, only if Stage 4B builds one
@@ -1402,6 +1418,11 @@ monopole looks healthy.
   (Nusser's cut, 12,077 centers), with all depths as a variant. Without a common cut, T measures
   mostly at 200–300 h⁻¹ Mpc and M mostly at 40–100, so the T-against-M comparison is like-for-like
   only on the cz < 10,000 variant.
+  **[2026-12-14] Decided, superseding the recommendation:** the depth options stay open. Both
+  fields first run with no cut and with the three differential shells cz 0–10,000,
+  10,000–20,000 and 20,000–30,000 km/s. The 0–10,000 shell is the Nusser-like run and the
+  like-for-like T-against-M comparison. M's 20,000–30,000 shell is expected to hold only shot
+  noise. Which run is each field's headline is frozen on mocks ("Freeze before fitting" below).
 
 **[2026-11-10] Amendments.**
 
@@ -1410,6 +1431,8 @@ monopole looks healthy.
   finished, the curves are uncorrected and say so.
 - **Weights.** The primary curves use the weighting scheme agreed in Stage 5 (see "What the
   no-cz-cut decision changes downstream"). The w = 1 curve is the cz < 10,000 Nusser-like variant.
+  **[2026-12-14] Superseded:** w = 1 is the weight of every curve, and the ratio of sums is the
+  normalization. The Nusser-like variant is the cz 0–10,000 shell.
 - **The amplitude statement needs care.** "ζ₁ scales as b_T / b_2MRS" assumes one b_T. In a
   flux-limited group sample the tracers at 50 and at 250 h⁻¹ Mpc are different halos, so the
   comparison uses the pair-weighted effective bias from Stage 7. Until Stage 7 exists, the
@@ -1434,7 +1457,8 @@ Read CLAUDE.md, .claude/rules/plotting.md and that stage first, including the [2
 amendments. Using only library functions from Stages 1-5, build
 notebooks/16_first_data_dipole.ipynb: zeta^V and zeta^M with monopoles (separate figures), on
 the default binning, for CF4 groups against both the Tempel (T) and 2MASS (M) density fields,
-with the weights agreed in Stage 5 (and the w = 1, cz < 10,000 variant). Add the with/without
+with w = 1 and the ratio-of-sums normalization (decided 2026-12-14), with no cz cut and in the
+three shells cz 0-10,000 / 10,000-20,000 / 20,000-30,000 km/s. Add the with/without
 Malmquist curves only if Stage 4B has built a correction. Then state the edges of Nusser's
 linear 7 h^-1 Mpc binning and wait for my yes before running it. Overlay the linear-theory
 dipole from dvcorr.theory (state the b, f, sigma8 and z_eff you use). Go through the roadmap's
@@ -1701,7 +1725,10 @@ is compared against.
   - (d) a larger simulation.
 
   Recommendation: decide together with the weights (Stage 5), since inverse-variance weights lower
-  the effective depth. Check (c) first, because it costs only a download and would settle the T ×
+  the effective depth. **[2026-12-14]** The weights are now w = 1, which keeps the full depth
+  (notebook 18: weighted median R ≈ 208 h⁻¹ Mpc), so this decision cannot be avoided. It is the
+  first question in `docs/draft_message_adi_decisions_2.md`. Howlett's mocks are in fact downloaded
+  (`data/external/howlett2022_sdss_pv_mocks/mocks.tar.gz`, 10.6 GB, not yet unpacked). Check (c) first, because it costs only a download and would settle the T ×
   SDSS-FP arm; fall back on (b) with the independent count measured from the scatter across
   observers.
 - **Abundance matching is per distance.** Matching n̄_T(s) with a mass threshold already implies a

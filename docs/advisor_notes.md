@@ -107,3 +107,99 @@ This narrows the 2026-10-14 question about the correction scheme. Reference for 
 The flux limit leaves only luminous groups far away, so b_T depends on depth (Stage 4, Stage 7).
 Should the tracers get luminosity weights, or is measuring b_T by depth enough? Weights would need
 magnitudes from Tempel's full table, which we have not obtained.
+
+## 2026-12-14 (decision, not a meeting): weights, normalization and depth
+
+Decisions 1–3 of [draft_message_adi_decisions.md](draft_message_adi_decisions.md) are **final**.
+Ofek took them on the evidence of notebook 18 (`notebooks/18_estimator_choices_mdpl2.ipynb`,
+library `dvcorr.pipeline.estimator_choices`). They supersede that draft's recommendations, the
+inverse-variance recommendation in the roadmap's "What the no-cz-cut decision changes downstream",
+and the 2026-11-02 recommendation of cz < 10,000 as the M primary. The remaining decisions are in
+[draft_message_adi_decisions_2.md](draft_message_adi_decisions_2.md).
+
+**The evidence.** Notebook 18 used 48 MDPL2 mocks: 8 observers × 6 equal-area sky regions, with
+CF4-like centers drawn to the real T sample's n(R) and velocity noise σ_u = 0.2 aH R (the real
+median σ_u/cz is 0.23), over 200 noise draws. σ(A) is the error on the fitted dipole amplitude,
+roughly the fractional error on fσ8. The mocks overlap, so the cosmic part is a lower bound. Every
+option was scored on the same mocks and the same noise draws, so the *ranking* is the robust
+result.
+
+### Decision 1: weights. w = 1 for every velocity center
+
+This is Nusser's weight, used at every depth and for both density fields.
+
+| Weight (no cut) | σ(A) total | Noise part | Cosmic + shot | Weighted median R (h⁻¹ Mpc) |
+| --- | --- | --- | --- | --- |
+| w = 1 | **0.173** | 0.117 | 0.131 | 208 |
+| FKP-like, σ_v = 2,000 km/s | 0.238 | 0.083 | 0.227 | 123 |
+| FKP-like, σ_v = 8,000 km/s | 0.174 | 0.109 | 0.138 | 195 |
+| inverse variance (σ* = 250 km/s) | 0.753 | 0.051 | 0.760 | 35 |
+
+- **Why.** Inverse variance does cut the velocity noise (0.117 → 0.051). But it moves the weight to
+  the nearby centers: the weighted median R falls from 208 to 35 h⁻¹ Mpc, and the cosmic variance
+  of that small volume swamps the gain (0.131 → 0.760). The FKP-like family only approaches w = 1
+  from above as σ_v grows, so no σ_v beats it. The draft's noise proxy (20.2 / 28.2 / 7.6 km/s)
+  favored inverse variance because it left out cosmic variance, and cosmic variance turns out to be
+  the term that decides.
+- **What it removes.** There is no σ_v to tune. The `eDM = 0` calibrators need no special weighting
+  rule, because they enter with w = 1 like every other center.
+
+### Decision 2: normalization. A single ratio of sums for every estimator normalized by randoms
+
+  ζ_b = Σ_α w_α u_α [Σ_{β∈b} μ_αβ − α_R Σ_{q∈b} μ_αq] / Σ_α w_α E_α,b,  with E_α,b = α_R Σ_{q∈b} 1
+
+Here w_α = 1 (decision 1). The sums over all centers are taken first, and the division happens
+once. This applies to ζ^V and to anything else whose expected count comes from randoms. ζ^M and the
+group-centered ξ_Tu are normalized by realized pair counts and are not affected. In the full-sky
+uniform limit E_α,b = n̄V_b for every center, and this reduces to Nusser's eq. 24.
+
+- **Why.** It cannot be blown up by a center whose shell expects only a few neighbors. In notebook 18
+  (12 masked mocks from 2 observers) it adds an error of 0.036 against the complete-field truth,
+  compared with 0.042 per center. The per-center variant with E taken from the randoms themselves is
+  biased by +0.052, the small-Poisson-denominator trap.
+- **Known cost, measured.** The ratio of sums weights each center by E_α,b, which favors nearby
+  centers and centers in dense parts of the field. Its total std(A) on the masked mocks was 0.228,
+  against 0.142 per center (their complete-field truths: 0.211 against 0.121). The difference is the
+  cosmic variance of the centers it favors, not normalization error. It partly undoes the depth that
+  w = 1 keeps, so Stage 9's mocks should re-measure it at the real footprint before the freeze.
+- **Consequence.** The linear-theory expectation is pair-weighted (weight E_α,b), so b_T is quoted
+  as the pair-weighted effective bias for these weights (Stage 7).
+
+### Decision 3: depth. The options stay open; start with no cut plus three cz shells
+
+The cut is applied to the per-center sums after the estimator pass, so changing it later is cheap.
+The first runs, for both T and M:
+
+1. **No cut:** every velocity center. This is the primary for now.
+2. **Three differential shells:** cz 0–10,000, 10,000–20,000 and 20,000–30,000 km/s.
+
+| T-like mocks, w = 1 | σ(A) total | Noise part | Cosmic + shot |
+| --- | --- | --- | --- |
+| no cut | 0.173 | 0.117 | 0.131 |
+| cz 0–10,000 | 0.454 | 0.102 | 0.448 |
+| cz 10,000–20,000 | 0.259 | 0.171 | 0.196 |
+| cz 20,000–30,000 | 0.246 | 0.191 | 0.159 |
+
+- **Why.** Depth pays: the deepest shell on its own has a smaller error than Nusser's cz < 10,000,
+  because volume reduces cosmic variance faster than the noisier velocities add noise. The shells
+  also give the depth dependence directly. Each shell has its own z_eff, b_T and wide-angle term.
+- **For the real T sample** (Stage 2 counts): 4,480 centers at cz < 10,000, 7,472 at
+  10,000–20,000, and 14,350 beyond. The few centers beyond cz 30,000 (z = 0.1 is cz ≈ 29,980) enter
+  only the no-cut run.
+- **The 0–10,000 shell is the Nusser-like run:** his cut and his weight. For M it is also the run
+  that compares like with like against T. For M the 20,000–30,000 shell is run but is not expected
+  to constrain anything: 2MRS has only about 1,100 galaxies beyond cz 20,000.
+- **Still open.** Which run is the headline for each field is fixed on mocks before any data fσ8
+  (Stage 6, "Freeze before fitting").
+
+### What changed in the roadmap
+
+- "What the no-cz-cut decision changes downstream": the weights and mocks bullets are marked
+  decided.
+- Stage 5: weights and normalization are marked decided, and the prompt now asks for the ratio of
+  sums only. The "written out and agreed" mission stays open, because writing the formula out is
+  Stage 5's own work.
+- Stage 6: the M depth mission is ticked. The weights amendment and the prompt now use w = 1 with
+  no cut plus the three shells.
+- Stage 9: the full-depth mock strategy is no longer optional, because w = 1 keeps the full depth.
+  It is the first question in the second draft.

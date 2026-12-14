@@ -1,5 +1,11 @@
 # Draft: three decisions for Adi (2026-12-01)
 
+> **Status, 2026-12-14: decided.** w = 1; a single ratio-of-sums normalization; no cz cut plus the
+> cz 0–10k / 10–20k / 20–30k shells, with the depth options kept open. The record and the
+> notebook 18 numbers are in [advisor_notes.md](advisor_notes.md) (2026-12-14). The leanings below
+> are superseded. The remaining decisions are in
+> [draft_message_adi_decisions_2.md](draft_message_adi_decisions_2.md).
+
 *Draft for Ofek to edit before sending. Numbers are measured on the Stage 2 T velocity sample
 (26,302 CF4 groups inside the Tempel footprint) unless marked otherwise.*
 

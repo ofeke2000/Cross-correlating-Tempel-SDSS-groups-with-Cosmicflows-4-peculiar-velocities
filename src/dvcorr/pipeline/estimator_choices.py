@@ -113,6 +113,12 @@ MODE_PER_CENTER = "per_center"
 MODE_RATIO_OF_SUMS = "ratio_of_sums"
 VALID_MODES = (MODE_PER_CENTER, MODE_RATIO_OF_SUMS)
 
+#: The truth on the complete field, and its version reweighted per shell by
+#: w E_alpha,b: the effective weights of the ratio of sums, so that the
+#: ratio of sums is compared against a truth that weights centers the same way.
+LABEL_TRUTH = "truth (complete field)"
+LABEL_TRUTH_WE = "truth (complete field), weights w E"
+
 #: The per-center variant normalized by the finite random catalog's own counts.
 LABEL_PER_CENTER_RANDOM_E = "per center, E from randoms"
 
@@ -1255,7 +1261,13 @@ def evaluate_normalizations(
     on the masked mocks, at weight `sigma_v`, with true u.
 
     The truth is the SAME centers against the complete tracer field: the
-    answer the selected-sky estimator should reproduce.
+    answer the selected-sky estimator should reproduce. Two truths, because
+    the two modes weight centers differently: per center gives each center
+    w, the ratio of sums gives it w E_alpha,b in shell b. `LABEL_TRUTH`
+    is the w-weighted one (the per-center mode's target), `LABEL_TRUTH_WE`
+    the w E-weighted one (the ratio of sums' target). Scoring the ratio of
+    sums against `LABEL_TRUTH` would charge it for its reweighting as if
+    that were normalization error.
 
     Returns
     -------
@@ -1264,7 +1276,7 @@ def evaluate_normalizations(
     cosmology = cosmology or CosmologyConfig()
     a_h = scale_factor_hubble(cosmology, 0.0)
     # (label, mode, random correction, where E comes from)
-    variants = [("truth (complete field)", None, True, None)]
+    variants = [(LABEL_TRUTH, None, True, None), (LABEL_TRUTH_WE, None, True, "quadrature")]
     for mode, name in ((MODE_PER_CENTER, "per center"), (MODE_RATIO_OF_SUMS, "ratio of sums")):
         variants.append((name, mode, True, "quadrature"))
         variants.append((f"{name}, no random correction", mode, False, "quadrature"))
@@ -1282,10 +1294,14 @@ def evaluate_normalizations(
             interior = m.completeness[in_k] >= 1.0
             for label, mode, corr, source in variants:
                 for key, rows in (("a", in_k), ("i", in_k[interior]), ("e", in_k[~interior])):
-                    if mode is None:
+                    if mode is None and source is None:
                         curve = weighted_stack(
                             run.los_amplitude[rows], run.count[rows], run.u[rows], w_all[rows],
                             run.shell_edges, run.n_bar,
+                        )
+                    elif mode is None:
+                        curve = _complete_field_shell_weighted(
+                            run, rows, w_all[rows][:, None] * e_sources[source][rows],
                         )
                     else:
                         curve = masked_stack(
@@ -1295,8 +1311,10 @@ def evaluate_normalizations(
                         )
                     acc[label][key].append(curve)
                 # The effective weight each center carries in each shell.
-                if mode is None:
+                if mode is None and source is None:
                     eff = np.ones((in_k.size, run.shell_edges.size - 1))
+                elif mode is None:
+                    eff = e_sources[source][in_k]
                 elif mode == MODE_RATIO_OF_SUMS:
                     eff = e_sources[source][in_k]
                 else:
@@ -1319,6 +1337,57 @@ def evaluate_normalizations(
     }
 
 
+def _complete_field_shell_weighted(
+    run: ObserverRun, rows: np.ndarray, shell_weights: np.ndarray
+) -> StackedCurves:
+    """`weighted_stack` on the complete field with a weight per center AND shell.
+
+    shell_weights : (N_rows, B). Same normalization as `weighted_stack`;
+    equal to it when every column is the same vector.
+    """
+    u = run.u[rows]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        total = shell_weights.sum(axis=0)
+        dipole = (u[:, None] * shell_weights * run.los_amplitude[rows]).sum(axis=0) / total
+        monopole = (np.abs(u)[:, None] * shell_weights * run.count[rows]).sum(axis=0) / total
+    return StackedCurves(
+        dipole=dipole * shell_dipole_norm_scale(run.shell_edges, run.n_bar),
+        monopole=monopole / expected_shell_occupancy(run.n_bar, run.shell_edges),
+    )
+
+
+#: The truth each normalization mode is scored against.
+_MODE_TRUTH = {"per center": LABEL_TRUTH, "ratio of sums": LABEL_TRUTH_WE}
+
+
+def matching_truth(label: str) -> str:
+    """The truth label a normalization variant is scored against."""
+    return next((t for m, t in _MODE_TRUTH.items() if label.startswith(m)), label)
+
+
+def normalization_amplitude_table(
+    results: dict[str, NormalizationCurves], template: np.ndarray, fit_mask: np.ndarray
+):
+    """pandas.DataFrame: per variant, the fitted amplitude A over the masked
+    mocks -- its mean, its own scatter (the total error that variant would
+    have), and the scatter and mean of A minus the matching truth (the error
+    the normalization itself adds: per-center variants against
+    `LABEL_TRUTH`, ratio-of-sums variants against `LABEL_TRUTH_WE`)."""
+    import pandas as pd
+
+    amp = {label: amplitude_fit(c.all.dipole, template, fit_mask) for label, c in results.items()}
+    rows = {}
+    for label, a in amp.items():
+        ref_label = matching_truth(label)
+        diff = a - amp[ref_label]
+        rows[label] = {
+            "<A>": float(np.mean(a)), "std(A) total": float(np.std(a, ddof=1)),
+            "scored against": ref_label,
+            "<A - A_truth>": float(np.mean(diff)), "std(A - A_truth)": float(np.std(diff, ddof=1)),
+        }
+    return pd.DataFrame(rows).T
+
+
 # ---------------------------------------------------------------------------
 # Figures
 # ---------------------------------------------------------------------------
@@ -1329,6 +1398,8 @@ _BAND_ALPHA = 0.18
 #: Fractional padding of a focused y-range (`shell_series_figure(ylim_shells=...)`).
 _YLIM_PAD = 0.1
 _FIGSIZE = (8.0, 5.0)
+#: Size of one panel of `shell_series_panels` relative to `_FIGSIZE`.
+_PANEL_SCALE = 0.75
 _ZERO_LINE = dict(color="0.5", linewidth=0.8)
 
 
@@ -1385,6 +1456,71 @@ def shell_series_figure(
     rest; any point left off scale is flagged on the axes, never dropped.
     """
     fig, ax = plt.subplots(figsize=_FIGSIZE)
+    _draw_series_axis(ax, shell_edges, series, binned=binned)
+    if ylim_shells is not None:
+        mask = np.asarray(ylim_shells, dtype=bool)
+        lo, hi = _focus_limits(series, mask)
+        ax.set_ylim(lo, hi)
+        _flag_off_scale(ax, series, lo, hi, shell_edges[:-1][mask][0])
+    ax.set_xlabel(r"$r$  [$h^{-1}$ Mpc]")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend(fontsize="small")
+    fig.tight_layout()
+    return fig
+
+
+def shell_series_panels(
+    shell_edges: np.ndarray,
+    panels: list[tuple[str, list[Series]]],
+    *,
+    ylabel: str,
+    title: str,
+    binned: bool = False,
+    ylim_shells: np.ndarray | None = None,
+    n_cols: int = 2,
+) -> plt.Figure:
+    """`shell_series_figure` split into one panel per group of series, shared axes.
+
+    Every panel is drawn exactly as `shell_series_figure` draws its single
+    axis, and all panels share x and y, so curves in different panels are
+    compared on one scale. With `ylim_shells`, the shared y-range is set from
+    those shells across every panel; each panel flags its own off-scale points.
+
+    Parameters
+    ----------
+    panels : list of (panel title, list of Series)
+    n_cols : int
+        Panels per row; rows follow from len(panels).
+    """
+    n_rows = -(-len(panels) // n_cols)
+    fig, axes = plt.subplots(
+        n_rows, n_cols, sharex=True, sharey=True, squeeze=False,
+        figsize=(_FIGSIZE[0] * n_cols * _PANEL_SCALE, _FIGSIZE[1] * n_rows * _PANEL_SCALE),
+    )
+    flat = axes.ravel()
+    for ax, (panel_title, series) in zip(flat, panels):
+        _draw_series_axis(ax, shell_edges, series, binned=binned)
+        ax.set_title(panel_title, fontsize="medium")
+        ax.legend(fontsize="x-small")
+    for ax in flat[len(panels):]:
+        ax.set_visible(False)
+    if ylim_shells is not None:
+        mask = np.asarray(ylim_shells, dtype=bool)
+        lo, hi = _focus_limits([s for _, series in panels for s in series], mask)
+        flat[0].set_ylim(lo, hi)
+        for ax, (_, series) in zip(flat, panels):
+            _flag_off_scale(ax, series, lo, hi, shell_edges[:-1][mask][0])
+    for ax in axes[-1]:
+        ax.set_xlabel(r"$r$  [$h^{-1}$ Mpc]")
+    for ax in axes[:, 0]:
+        ax.set_ylabel(ylabel)
+    fig.suptitle(title)
+    fig.tight_layout()
+    return fig
+
+
+def _draw_series_axis(ax: plt.Axes, shell_edges: np.ndarray, series: list[Series], *, binned: bool) -> None:
     ax.axhline(0.0, **_ZERO_LINE)
     for s in series:
         band = s.lower is not None and s.upper is not None
@@ -1395,27 +1531,25 @@ def shell_series_figure(
             band_alpha=_BAND_ALPHA if band else None,
         )
     finish_shell_axis(ax, shell_edges, binned=binned)
-    if ylim_shells is not None:
-        _focus_ylim(ax, series, np.asarray(ylim_shells, dtype=bool), shell_edges)
-    ax.set_xlabel(r"$r$  [$h^{-1}$ Mpc]")
-    ax.set_ylabel(ylabel)
-    ax.set_title(title)
-    ax.legend(fontsize="small")
-    fig.tight_layout()
-    return fig
 
 
-def _focus_ylim(ax: plt.Axes, series: list[Series], mask: np.ndarray, shell_edges: np.ndarray) -> None:
-    arrays = [a for s in series for a in (s.values, s.lower, s.upper) if a is not None]
-    focus = np.concatenate([np.asarray(a, float)[mask] for a in arrays] + [np.zeros(1)])
+def _series_arrays(series: list[Series]) -> list[np.ndarray]:
+    return [np.asarray(a, float) for s in series for a in (s.values, s.lower, s.upper) if a is not None]
+
+
+def _focus_limits(series: list[Series], mask: np.ndarray) -> tuple[float, float]:
+    """Padded (lo, hi) of the masked shells' values and bands, zero included."""
+    focus = np.concatenate([a[mask] for a in _series_arrays(series)] + [np.zeros(1)])
     focus = focus[np.isfinite(focus)]
     lo, hi = focus.min(), focus.max()
     pad = _YLIM_PAD * (hi - lo if hi > lo else 1.0)
-    ax.set_ylim(lo - pad, hi + pad)
-    every = np.concatenate([np.asarray(a, float) for a in arrays])
+    return lo - pad, hi + pad
+
+
+def _flag_off_scale(ax: plt.Axes, series: list[Series], lo: float, hi: float, r_from: float) -> None:
+    every = np.concatenate(_series_arrays(series))
     every = every[np.isfinite(every)]
-    if np.any((every < lo - pad) | (every > hi + pad)):
-        r_from = shell_edges[:-1][mask][0]
+    if np.any((every < lo) | (every > hi)):
         ax.text(0.01, 0.01, f"y-range set by shells from r = {r_from:.1f}; inner points off scale",
                 transform=ax.transAxes, fontsize="x-small", color="0.35")
 
@@ -1547,13 +1681,13 @@ def normalization_series(
     statistic: str = "dipole",
     relative_to_truth: bool = True,
 ) -> list[Series]:
-    """Mock mean and 1 std of each normalization, optionally minus the truth."""
-    truth = getattr(getattr(results["truth (complete field)"], subset), statistic)
+    """Mock mean and 1 std of each normalization, optionally minus its
+    matching truth (`matching_truth`)."""
     out = []
     for i, label in enumerate(labels):
         values = getattr(getattr(results[label], subset), statistic)
         if relative_to_truth:
-            values = values - truth
+            values = values - getattr(getattr(results[matching_truth(label)], subset), statistic)
         mean, lo, hi = mock_band(values)
         out.append(Series(label, mean, lo, hi, PALETTE[i % len(PALETTE)],
                           linestyle="--" if "no random" in label else "-"))
@@ -1563,12 +1697,11 @@ def normalization_series(
 def normalization_scatter_series(
     results: dict[str, NormalizationCurves], labels: list[str], *, subset: str = "all"
 ) -> list[Series]:
-    """Per-shell std across masked mocks of (normalization - truth): the
-    error the normalization itself adds, with the truth's own scatter removed."""
-    truth = getattr(results["truth (complete field)"], subset).dipole
+    """Per-shell std across masked mocks of (normalization - matching truth):
+    the error the normalization itself adds, with the truth's own scatter removed."""
     out = []
     for i, label in enumerate(labels):
-        diff = getattr(results[label], subset).dipole - truth
+        diff = getattr(results[label], subset).dipole - getattr(results[matching_truth(label)], subset).dipole
         out.append(Series(label, np.nanstd(diff, axis=0, ddof=1), color=PALETTE[i % len(PALETTE)],
                           linestyle="--" if "no random" in label else "-"))
     return out

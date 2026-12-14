@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\hMpc}{\ensuremath{\,h^{-1}\,\mathrm{Mpc}}}
+\newcommand{\kms}{\ensuremath{\,\mathrm{km\,s^{-1}}}}
+\newcommand{\fs}{\ensuremath{f\sigma_8}}
+
+\title{Nusser (2017) and the Tempel $\times$ CF4 project:\\
+what is the same, what differs, and what we must decide}
+\author{Ofek Einav}
+\date{Snapshot of 3 December 2026\\[2pt]
+\small The maintained version is \texttt{docs/onboarding.md} in the repository;
+where the two disagree, that file is current.}
+
+\begin{document}
+\maketitle
+
+\section{The project in one paragraph}
+
+Nusser (2017) correlated the radial peculiar velocity $u$ of each Cosmicflows-3 object with the
+dipole of the 2MRS galaxy density on a shell around it. In linear theory the dipole scales as
+$\fs\,\sigma_{8g}$, and he obtained $\fs = 0.40 \pm 0.08$. We repeat the measurement with
+\textbf{Cosmicflows-4} velocities and two density fields:
+\begin{itemize}
+  \item the \textbf{Tempel et al.\ (2017) SDSS group catalog} (T): new, northern cap, deep to
+        $z = 0.1$;
+  \item \textbf{2MRS} (M): Nusser's own field, so M $\times$ CF4 is a direct CF3 $\to$ CF4 update.
+\end{itemize}
+The estimator has been validated in the MDPL2 simulation, where the answer is known. The real-data
+arm is under way. Three analyses of the same SDSS FP velocities already give $\fs$ at
+$\pm 0.05$--$0.08$, so our result is best framed as a \emph{consistency measurement with a different
+estimator and a different density tracer}, not a tighter constraint.
+
+\section{What Nusser did}
+
+\paragraph{Data (\S4, pp.~3--5).}
+\begin{itemize}
+  \item \emph{Velocities:} CF3 groups and galaxies at $cz < 10{,}000\kms$, about 4,600 objects.
+        The cut followed advice from the observers; including deeper objects ``failed to reach
+        converging results'' (p.~8).
+  \item \emph{Density:} 2MRS, $K_s \le 11.75$, about 45,000 galaxies, nearly all sky. Each galaxy
+        is weighted by $1/\phi(r)$, and $\bar n$ is the weighted count within $R = 120\hMpc$
+        (eq.~22).
+  \item \emph{Positions:} all objects at their \textbf{redshifts}, never at their distance-indicator
+        distances, which avoids spatial Malmquist bias.
+  \item \emph{Frame:} \textbf{Local Group}. In the CMB frame the local coherent flow would make the
+        redshift-space galaxy distribution spuriously inhomogeneous.
+  \item \emph{Weights:} $w = 1$ for every velocity object. He argues that cosmic variance, not
+        velocity error, dominates the uncertainty, and inverse-variance weights would favour nearby
+        objects heavily.
+\end{itemize}
+
+\paragraph{Estimator (\S4.3, p.~4).}
+For a velocity object $\alpha$ at $\mathbf r_\alpha$ and a 2MRS galaxy $\beta$, let
+$\mathbf y_{\alpha\beta} = \mathbf r_\beta - \mathbf r_\alpha$ (from the velocity object to the
+galaxy), and let $\mu_{\alpha\beta} = \hat{\mathbf r}_\alpha \cdot \hat{\mathbf y}_{\alpha\beta}$
+(eq.~26). Then
+\begin{equation}
+  Q_\alpha(y_b) = \sum_{|y_{\alpha\beta} - y_b| < \Delta y} w_\beta\, \mu_{\alpha\beta},
+  \qquad
+  \zeta^V(y_b) = \frac{1}{N^v} \sum_\alpha \frac{Q_\alpha}{\bar n V_b}\, u_\alpha ,
+  \qquad
+  \zeta^M(y_b) = \frac{1}{N^v} \sum_\alpha \frac{Q_\alpha}{\bar n V_b (1+\delta_b)}\, u_\alpha .
+\end{equation}
+$\zeta^V$ divides by the \emph{expected} shell occupancy and $\zeta^M$ by the \emph{realized} one.
+The bins are $7\hMpc$ wide, nine of them out to $\simeq 63\hMpc$. Infall onto overdensities gives
+$\zeta > 0$. In linear theory, for a uniform shell, the expectation is (in our notation)
+\begin{equation}
+  \zeta^V(r) \simeq \tfrac13\, C(r), \qquad C(r) = aH\, f\, b\, A(r),
+\end{equation}
+where $A(r)$ is a Bessel-moment integral of $P_m(k)$ and the $\tfrac13$ is $\langle\mu^2\rangle$ over
+the shell. In redshift space a $u$--$u$ term $\propto (\fs)^2$ adds to it (eq.~35).
+
+\paragraph{Errors (\S5--6).}
+\begin{itemize}
+  \item 100 bootstrap draws, each perturbing every $u$ by its own $1\sigma$ error, give the
+        observational part.
+  \item 30 DarkSky mocks of 2MRS ($800\hMpc$ box, MW-like observers) give cosmic variance and shot
+        noise. No velocity errors are added to the mocks.
+  \item The covariance is the sum of the two.
+\end{itemize}
+
+\paragraph{Results (\S6, pp.~6--7).}
+\begin{itemize}
+  \item Zero correlation is rejected at $4.35\sigma$ for $\zeta^V$ and $4\sigma$ for $\zeta^M$
+        ($\chi^2 = 38.67$ and $34.85$ on 9 dof).
+  \item $\Lambda$CDM is consistent with the data.
+  \item Fitting mock templates to the \textbf{7 points at $r > 15\hMpc$} gives
+        $\fs = 0.40 \pm 0.08$ ($\zeta^V$) and $0.32 \pm 0.07$ ($\zeta^M$).
+  \item With $\sigma_{8g} = 0.93 \pm 0.05$, $\beta = 0.43 \pm 0.09$ and $0.34 \pm 0.08$.
+\end{itemize}
+The Wiener-filtered 3D velocities of \S6.3--7 are a preliminary extension that we do not reproduce.
+
+\section{What we do}
+
+The same statistic $\zeta$ on a $2 \times 2$ grid: density T or M, against velocities from CF4
+\emph{groups} (Phase A, first) or CF4 \emph{individual galaxies, one run per distance indicator}
+(Phase B).
+\begin{itemize}
+  \item Phase B tests whether CF4's sources (SDSS FP, 6dFGS FP, TF, SNIa, SBF, \dots) agree.
+        Adi's prime suspect is 6dF, and only M covers the south, where 6dF lives.
+  \item Alongside $\zeta$ we have the \textbf{group-centered} $\xi_{Tu,1}$: a Tempel group at the
+        center and CF4 velocities around it. It is the same two-point information with the pair
+        reversed, and it is the construction of the project's methodological note.
+\end{itemize}
+
+\section{Nusser against us}
+
+\noindent\textit{Same} = we follow him; \textit{choice} = we could, but don't; \textit{necessity} =
+the data force it.
+
+\medskip
+\noindent{\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}LL>{\raggedright\arraybackslash}p{1.9cm}@{}}
+\toprule
+Axis & Nusser 2017 & This project & Kind \\
+\midrule
+Statistic & $\zeta^V$, $\zeta^M$ (velocity-centered) & $\zeta^V$; $\xi_{Tu,1}$ (group-centered) as
+  cross-check & same + added \\
+Velocities & CF3, $\sim$4,600 objects & CF4 groups, then individuals by source & necessity \\
+$u$ & Watkins--Feldman-type & EDD \texttt{Vpec} ramp, natural log restored & necessity \\
+Depth & $cz < 10{,}000\kms$ & T: \textbf{no cut} (26,302 centers, median $cz$ 21,120, median
+  $\sigma_u$ 4,430); M: open & choice \\
+Density tracer & 2MRS galaxies & Tempel FoF groups (T); 2MRS (M) & choice \\
+Footprint & nearly all sky & T: SDSS north, $\approx$7,600\,deg$^2$ & necessity \\
+Selection & $1/\phi(r)$ weights & random catalogs; expected shell counts from randoms & necessity \\
+Positions & redshift space & redshift space & same \\
+Frame & LG & CMB (LG as robustness run) & choice \\
+Center weights & $w = 1$ & \textbf{open} & forced by depth \\
+Normalization & $\bar n V_b$, same for all centers & \textbf{open}: per center or ratio of sums &
+  necessity \\
+Binning & 7\,$h^{-1}$Mpc linear, 9 bins & log, ratio $\sqrt2$, $0.5 \to 64\hMpc$ (15 shells) &
+  choice \\
+Tracer bias & one $b$ & $b_T$ varies with depth (flux limit) & necessity \\
+Velocity errors & bootstrap & carried in the mocks; bootstrap for display & necessity \\
+Cosmic variance & 30 mocks & MDPL2 observers; full-depth strategy open & necessity \\
+Malmquist & redshift positions & same, plus selection bias at fixed $cz$ (open) & advisor \\
+\bottomrule
+\end{tabularx}}
+
+\section{Decisions}
+
+\subsection{Already taken}
+
+\begin{itemize}
+  \item \textbf{No $cz$ cut on the T velocity centers} (18 Oct). Depth buys $\sim$27$\times$ the
+        volume. $cz < 10{,}000$ stays as a variant.
+  \item \textbf{$u$ = EDD \texttt{Vpec} ramp with ln restored} (18 Oct). EDD's \texttt{Vpwf} uses
+        $\log_{10}$ where Watkins \& Feldman use $\ln$; to be confirmed with the maintainers before
+        it is quoted.
+  \item \textbf{T = every Tempel group and singleton, once each} (15 Oct).
+  \item \textbf{M = Nusser's 2MRS galaxies} (14 Oct).
+  \item \textbf{CF4 groups first, individuals second} (14 Oct).
+  \item \textbf{CMB is the primary frame}, with LG as a robustness run (1 Dec).
+  \item \textbf{Redshift-space positions only} (frozen convention, as Nusser).
+  \item \textbf{Randoms rather than $1/\phi$ weights} (working choice): T's angular mask matters.
+\end{itemize}
+
+\subsection{Open}
+
+The first three are coupled and are to be fixed on MDPL2 mocks \emph{before} the first look at
+data.
+
+\paragraph{O1. Weights on the velocity centers.}
+\begin{itemize}
+  \item \emph{Arises from:} dropping the depth cut. $\sigma_u$ runs from a few hundred to
+        $\sim$7,000\kms.
+  \item \emph{The numbers} (velocity-noise part of the error only):
+        \begin{itemize}
+          \item With $w = 1$, adding the deep centers makes it worse: $20.2 \to 28.2\kms$.
+          \item Inverse variance gives $7.6\kms$, but the weighted median $cz$ falls to
+                $2{,}821\kms$: the deep sample turns back into a local one.
+        \end{itemize}
+  \item \emph{Options:} $w = 1$; $w = 1/(\sigma_u^2 + \sigma_*^2)$; or an FKP-like
+        $w = 1/(\sigma_u^2 + \sigma_v^2)$ with $\sigma_v$ tuned on mocks.
+  \item \emph{Lean:} FKP-like as primary; $w = 1$ with $cz < 10{,}000$ as the Nusser-like
+        comparison.
+\end{itemize}
+
+\paragraph{O2. Normalization on the masked sky.}
+On the sky the masked estimator is
+\begin{equation}
+  \zeta_b = \frac{\sum_\alpha w_\alpha u_\alpha \big[\sum_{\beta \in b} \mu_{\alpha\beta}
+  - \alpha_R \sum_{q \in b} \mu_{\alpha q}\big]}{\text{normalization}},
+\end{equation}
+with $q$ running over randoms and $\alpha_R$ the data-to-random ratio. The expected count per shell,
+$E_{\alpha b} = \alpha_R \sum_{q \in b} 1$, now varies from center to center. It is small for deep
+centers, near the $z = 0.1$ edge, and in the inner shells. There are two choices:
+\begin{itemize}
+  \item \emph{Per center:} divide each center by its own $E_{\alpha b}$, then average. This is the
+        literal eq.~24, but noisy for thin shells.
+  \item \emph{Ratio of sums:} divide by $\sum_\alpha w_\alpha E_{\alpha b}$. Robust, but the
+        effective weight becomes $w_\alpha E_{\alpha b}$, which yields a pair-weighted $b f$.
+\end{itemize}
+Both reduce to eq.~24 in the uniform limit. \emph{Lean:} ratio of sums.
+
+\paragraph{O3. Depth cuts.}
+\begin{itemize}
+  \item T: no cut, $cz < 20{,}000$, or $cz < 10{,}000$.
+  \item M: 38\% of its centers lie beyond $cz$ 20,000, where 2MRS has only $\sim$1,100 galaxies.
+  \item \emph{Lean:} T with no cut (only with the FKP-like weights); M at $cz < 10{,}000$; a common
+        $cz < 10{,}000$, $w = 1$ run of both fields as the like-for-like comparison.
+\end{itemize}
+
+\paragraph{O4. Which statistic is the thesis result?}
+$\zeta$ or $\xi_{Tu,1}$. \emph{Lean:} $\zeta$, since Nusser's numbers, mocks and fit exist for it,
+with $\xi_{Tu,1}$ as the sign-gated cross-check. A second question goes with it: are the
+velocity--velocity $\Psi_\parallel$, $\Psi_\perp$ in scope?
+
+\paragraph{O5. Mocks at full depth.}
+At $cz < 10{,}000$, 27 independent spheres fit in MDPL2. At full depth (reach
+$\sim$370\hMpc) only a handful do. The options are:
+\begin{itemize}
+  \item a shallower cut;
+  \item overlapping or rotated observers;
+  \item Howlett's 2,048 SDSS PV mocks;
+  \item a larger simulation.
+\end{itemize}
+
+\paragraph{O6. Malmquist bias.}
+With positions in redshift space, what remains is selection bias at fixed $cz$, and CF4's sources
+already carry their own corrections. \emph{Lean:} measure the shift in $\zeta_1$ on MDPL2 first, and
+correct only if it is not small.
+
+\paragraph{O7. Tracer bias.}
+$b_T$ depends on depth. The questions are luminosity weights against $b_T$ measured in depth
+slices, and a real-space against a redshift-space $\sigma_{8g}$. \emph{Lean:} depth slices plus a
+pair-weighted effective bias, using a projected $w_p$.
+
+\paragraph{O8, O9.}
+\begin{itemize}
+  \item O8: is 2MRS a separate field or combined with Tempel? (Working assumption: separate.)
+  \item O9: how to handle 6dF. Southern FP groups sit $\sim$400\kms{} above SDSS-like ones,
+        constant in $cz$. This fits a bulk flow and a calibration offset equally well, and only the
+        per-source $\zeta_1$ can separate the two.
+\end{itemize}
+
+\section{Two sign traps}
+
+\begin{enumerate}
+  \item \textbf{Orientation.}
+        \begin{itemize}
+          \item Velocity-centered (Nusser): infall gives $\zeta_1 > 0$.
+          \item Group-centered, with $\mathbf r = \mathbf s_V - \mathbf s_T$ and
+                $\mu = \hat{\mathbf n}_T \cdot \hat{\mathbf r}$: infall gives $\xi_{Tu,1} < 0$.
+          \item The two differ by $(-1)^\ell$, applied explicitly when comparing and never inside an
+                estimator.
+        \end{itemize}
+  \item \textbf{Where the sign of $u$ lives.} The code expands each velocity center's shell about
+        its direction of motion, $\hat z = \mathrm{sign}(u)\,\hat{\mathbf n}_V$, with weight $|u|$.
+        This is identical to Nusser's $u\mu$. Putting the sign in both places cancels the statistic.
+\end{enumerate}
+Also: $\zeta^V$ and $\zeta^M$ differ by $(1+\xi)$, so a measurement of one is never compared with a
+prediction of the other.
+
+\section{Where we are, and what to read}
+
+\paragraph{Status.}
+\begin{itemize}
+  \item The simulation arm is done: estimators, sign gates, linear theory (Nusser's Fig.~1
+        reproduced), and redshift-space and frame tests.
+  \item Real data: catalog audit, analysis samples, and one common redshift-space coordinate system
+        are done. Random catalogs are the current stage. Then come the masked-sky estimator and the
+        first data measurement.
+\end{itemize}
+
+\paragraph{Reading order.}
+\begin{enumerate}
+  \item Nusser (2017): \S4.3 with eqs.~23--25 (p.~4), the frame and weighting choices (p.~5),
+        \S5--6 with Figs.~2--3 (pp.~6--7), and the summary (p.~8).
+  \item The project methodological note: \S1 (centering and signs), \S3 (groups as a density
+        field), \S5--7 (observable, estimator, monopole), \S9 (errors).
+  \item \texttt{docs/onboarding.md} \S5, then \texttt{docs/draft\_message\_adi\_decisions.md} for
+        the numbers behind O1--O3.
+  \item \texttt{docs/real\_data\_roadmap.md}: the introduction, then the current stage.
+\end{enumerate}
+
+\end{document}
